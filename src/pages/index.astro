@@ -1,55 +1,99 @@
 ---
 import SiteLayout from "../layouts/SiteLayout.astro";
 import { projects } from "../projects";
+// Build the wire sculpture once; the browser animates only its SVG groups.
+const ribbon = Array.from({ length: 38 }, (_, index) => {
+  const phase = index / 37 * Math.PI;
+  const points = Array.from({ length: 181 }, (_, step) => {
+    const t = step / 180 * Math.PI * 2;
+    const x = 430 + Math.cos(t) * (278 + Math.sin(phase) * 32);
+    const y = 280 + Math.sin(t) * (24 + Math.sin(phase) * 74) + Math.cos(t) * Math.cos(phase) * 100 + Math.sin(2 * t + phase) * 28;
+    return `${step ? "L" : "M"}${x.toFixed(2)},${y.toFixed(2)}`;
+  }).join(" ");
+  return points + " Z";
+});
+const waves = Array.from({ length: 7 }, (_, index) => Array.from({ length: 65 }, (_, point) => {
+  const x = 8 + point * 1.3;
+  const y = 50 + Math.sin(point / 64 * Math.PI * 2) * (10 + index * 2.5);
+  return `${point ? "L" : "M"}${x.toFixed(2)},${y.toFixed(2)}`;
+}).join(" "));
 ---
-<SiteLayout>
-<div class="shell">
-<header><a href="/" aria-label="ACCIRE 首页">ACCIRE<span class="mark"> /</span></a><span>PERSONAL SPACE</span></header>
-<main>
-<section class="intro" aria-labelledby="title">
-<p class="eyebrow">IDEAS, NOTES & EXPERIMENTS</p>
-<h1 id="title">保持好奇。<br /><span>慢慢构建。</span></h1>
-<p class="description">这里是 ACCIRE 的个人空间。<br />写下思考，记录生活，把想法变成可以使用的东西。</p>
-</section>
-<section aria-labelledby="projects-title">
-<div class="section-head"><h2 id="projects-title">探索项目</h2><span>PROJECTS</span></div>
-{projects.map(project => (
-<a class="project" href={project.path}>
-<div><p class="eyebrow">{project.label}</p><h3>{project.name}</h3><p class="project-description">{project.description}</p><span class="detail">{project.detail}</span></div>
-<span class="path">{project.path}</span>
-</a>
-))}
-</section>
-</main>
-<footer><span>ACCIRE.CN</span><span>随兴趣生长，持续更新。</span></footer>
-</div>
+<SiteLayout description="ACCIRE · POS。博客与 A-OS Body。">
+  <div class="portal">
+    <header class="masthead"><a href="/" aria-label="ACCIRE 首页">ACCIRE</a><span>POS</span></header>
+    <main>
+      <section class="hero" aria-labelledby="identity">
+        <div class="grid-guide" aria-hidden="true"></div>
+        <svg class="sculpture" viewBox="0 0 860 560" fill="none" aria-hidden="true">
+          <defs><linearGradient id="mint-wire" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#8af0ce" stop-opacity=".8"/><stop offset=".6" stop-color="#8af0ce" stop-opacity=".34"/><stop offset="1" stop-color="#8af0ce" stop-opacity=".1"/></linearGradient></defs>
+          <g transform="translate(430 280) scale(.87) translate(-430 -280)"><g class="orbit-system">
+            <g class="ribbon">{ribbon.map(d => <path d={d} stroke="url(#mint-wire)" stroke-width=".65" />)}</g>
+            <g class="outer-orbits" stroke="#8af0ce" stroke-width=".8">
+              <ellipse cx="430" cy="280" rx="352" ry="116" transform="rotate(-27 430 280)" />
+              <ellipse cx="430" cy="280" rx="316" ry="134" transform="rotate(60 430 280)" />
+            </g>
+          </g></g>
+        </svg>
+        <h1 id="identity">ACCIRE<span>/</span></h1>
+      </section>
+      <nav class="projects" aria-label="POS 项目">
+        {projects.map(project => <a class="project" href={project.path}>
+          <svg class="project-icon" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+            {project.path === "/blog/" ? <g stroke="currentColor" stroke-width="1.1"><path d="M15 30H70V85"/><path d="M24 21H79V76"/><path d="M33 12H88V67"/></g> : <g stroke="currentColor" stroke-width=".7">{waves.map(d => <path d={d}/>)}</g>}
+          </svg>
+          <div class="project-text"><h2>{project.name}</h2><span>{project.path.replace(/\/$/, "")}</span></div>
+        </a>)}
+      </nav>
+    </main>
+    <footer>accire.cn</footer>
+  </div>
 </SiteLayout>
+<script>
+  const motionState = () => document.documentElement.style.setProperty("--orbit-play", document.hidden ? "paused" : "running");
+  document.addEventListener("visibilitychange", motionState);
+  motionState();
+</script>
 <style>
-.shell { max-width: 1120px; margin: auto; padding: 0 48px; }
-header, footer, .section-head { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
-header { height: 110px; border-bottom: 1px solid #293333; }
-header a { font-size: 24px; font-weight: 700; letter-spacing: .12em; text-decoration: none; }
-header > span, .eyebrow, .path, .section-head > span, footer { font-family: Consolas, monospace; font-size: 14px; letter-spacing: .08em; }
-header > span, footer, .section-head > span { color: #97aaa4; }
-.mark, .eyebrow { color: #8af0ce; }
-.intro { padding: 88px 0 84px; }
-.eyebrow { margin: 0 0 24px; }
-h1 { margin: 0 0 28px; font-size: clamp(44px, 7vw, 80px); line-height: 1.22; font-weight: 500; letter-spacing: -.04em; }
-h1 span { color: #8af0ce; }
-.description { color: #a8bab4; font-size: 18px; line-height: 1.9; }
-.section-head { padding-bottom: 20px; border-bottom: 1px solid #3a4944; }
-h2 { font-size: 18px; font-weight: 500; margin: 0; }
-.project { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 34px 0; border-bottom: 1px solid #293333; text-decoration: none; transition: background .2s; }
-.project:hover { background: #121e1e; }
-.project .eyebrow { margin-bottom: 12px; }
-h3 { font-size: 30px; font-weight: 500; margin: 0; }
-.project-description { color: #a8bab4; line-height: 1.8; margin: 12px 0; }
-.detail { font-size: 14px; color: #97aaa4; }
-.path { color: #8af0ce; flex-shrink: 0; }
-footer { padding: 48px 0; margin-top: 40px; line-height: 1.8; }
-@media (max-width: 600px) {
-.shell { padding: 0 24px; } header { height: 84px; } header > span { font-size: 12px; }
-.intro { padding: 64px 0; } .project { align-items: flex-start; flex-direction: column; }
-footer { align-items: flex-start; flex-direction: column; }
+.portal { width:calc(100% - 48px); max-width:1640px; min-height:calc(100svh - 48px); margin:24px auto; border:1px solid #46675e; display:flex; flex-direction:column; }
+.masthead { height:74px; padding:0 36px; display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #46675e; }
+.masthead a { text-decoration:none; font-family:Georgia,"Times New Roman",serif; font-size:24px; letter-spacing:.18em; }
+.masthead > span { font:16px Consolas,monospace; letter-spacing:.3em; color:#8af0ce; }
+main { flex:1; display:flex; flex-direction:column; }
+.hero { position:relative; isolation:isolate; flex:1; min-height:clamp(360px,53vh,640px); overflow:hidden; }
+.grid-guide { position:absolute; inset:0 5%; border-left:1px solid #253d36; border-right:1px solid #253d36; pointer-events:none; }
+.grid-guide::after { content:""; position:absolute; left:-6%; right:-6%; top:26%; height:1px; background:#1a302a; }
+h1 { position:absolute; z-index:1; left:8%; top:48%; transform:translateY(-50%); margin:0; font-family:Georgia,"Times New Roman",serif; font-size:clamp(76px,8.7vw,150px); font-weight:400; letter-spacing:-.045em; line-height:1; text-shadow:0 2px 28px #0b1114; white-space:nowrap; }
+h1 span { color:#8af0ce; padding-left:.12em; font-weight:300; }
+.sculpture { position:absolute; width:70%; height:112%; right:0; top:-4%; overflow:visible; pointer-events:none; }
+.orbit-system { transform-origin:430px 280px; animation:orbit-drift 48s ease-in-out infinite alternate; animation-play-state:var(--orbit-play,running); }
+.ribbon { transform-origin:430px 280px; animation:ribbon-breathe 24s ease-in-out infinite alternate; animation-play-state:var(--orbit-play,running); }
+.outer-orbits { transform-origin:430px 280px; animation:orbit-turn 90s linear infinite; animation-play-state:var(--orbit-play,running); }
+.projects { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; padding:0 3.2% 36px; }
+.project { display:flex; align-items:center; gap:28px; min-height:160px; border:1px solid #52786c; padding:28px 34px; text-decoration:none; transition:background .3s,border-color .3s,transform .3s; -webkit-tap-highlight-color:transparent; }
+.project-icon { width:96px; height:96px; flex-shrink:0; color:#a0d9c6; transition:color .3s; }
+.project-text { border-left:1px solid #426357; padding-left:30px; min-width:0; }
+h2 { margin:0 0 12px; font-family:Georgia,"Times New Roman",serif; font-size:clamp(28px,3vw,48px); line-height:1.15; font-weight:400; white-space:nowrap; }
+.project-text > span { font:16px Consolas,monospace; letter-spacing:.05em; color:#8af0ce; }
+.project:active { background:#18392d; transform:scale(.99); }
+.project:focus-visible { background:#142c23; outline:2px solid #8af0ce; outline-offset:4px; }
+footer { border-top:1px solid #46675e; padding:22px 36px; font:15px Consolas,monospace; letter-spacing:.14em; color:#d6e2dd; }
+@media(hover:hover) { .project:hover { border-color:#8af0ce; background:#142c23; transform:translateY(-3px); } .project:hover .project-icon { color:#c1ffea; } }
+@keyframes orbit-drift { from { transform:rotate(-12deg) scale(.97); } to { transform:rotate(8deg) scale(1.02); } }
+@keyframes ribbon-breathe { from { transform:scaleY(.78) rotate(-4deg); } to { transform:scaleY(1.08) rotate(5deg); } }
+@keyframes orbit-turn { to { transform:rotate(360deg); } }
+@media(max-width:900px) { .project { gap:16px; padding:24px 20px; } .project-icon { width:62px; height:72px; } .project-text { padding-left:20px; } }
+@media(max-width:600px) {
+ .portal { width:calc(100% - 24px); margin:12px auto; min-height:calc(100svh - 24px); }
+ .masthead { height:58px; padding:0 20px; } .masthead a { font-size:20px; } .masthead > span { font-size:14px; }
+ .hero { min-height:350px; flex:1; }
+ .grid-guide { inset:0 8%; } .grid-guide::after { display:none; }
+ .sculpture { width:112%; height:280px; right:-6%; top:-6px; }
+ h1 { left:0; right:0; top:auto; bottom:30px; transform:none; text-align:center; font-size:clamp(48px,13.4vw,80px); }
+ .projects { grid-template-columns:1fr; gap:12px; padding:0 10px 22px; }
+ .project { min-height:112px; padding:18px 22px; gap:20px; }
+ .project-icon { width:66px; height:66px; } .project-text { padding-left:22px; }
+ h2 { font-size:clamp(25px,7vw,34px); margin-bottom:8px; } .project-text > span { font-size:14px; }
+ footer { padding:18px 20px; font-size:14px; }
 }
+@media(prefers-reduced-motion:reduce) { .orbit-system,.ribbon,.outer-orbits { animation:none; } .project,.project-icon { transition:none; } .project:hover,.project:active { transform:none; } }
 </style>
