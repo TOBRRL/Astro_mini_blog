@@ -11,6 +11,9 @@ export default defineConfig({
   site: SITE_URL,
   trailingSlash: "ignore",
   redirects: {
+    "/blog/tags/markdown": "/blog/tags/杂学/",
+    "/blog/tags/身材管理": "/blog/tags/健身/",
+    "/blog/tags/健身管理": "/blog/tags/健身/",
     "/tags": "/blog/tags/",
     "/tags/[tag]": "/blog/tags/[tag]",
   },

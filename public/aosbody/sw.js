@@ -1,4 +1,4 @@
-const CACHE = 'accire-aosbody-33d7bde2599b1067';
+const CACHE = 'accire-aosbody-df398c35cc599086';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './pos-health.js', './pos-health.css'];
 
 self.addEventListener('install', event => {

@@ -1724,6 +1724,10 @@ html[data-theme="dark"] .restClock{
 
 /* V3.2.2 compact food favorites and collapsed search */
 .aosFoodList:empty{display:none}.aosFavoritesBox{margin:9px 0;border:1px solid var(--line);border-radius:11px;background:var(--ui-card2);overflow:hidden}.aosFavoritesBox summary{cursor:pointer;padding:10px 12px;font-size:12px;font-weight:800;list-style:none;display:flex;justify-content:space-between;gap:8px}.aosFavoritesBox summary::-webkit-details-marker{display:none}.aosFavoritesBox summary small{font-size:10px;font-weight:500;color:var(--muted)}.aosFavoritesInside{padding:0 12px 12px}.aosFavoritesLabel{font-size:11px;font-weight:800;color:var(--muted);padding:10px 0 5px}.aosFavoritesInside .aosFoodLine{flex-wrap:wrap}.aosFavoritesInside .aosTinyAction{padding:5px 7px}.aosFavNameInput{min-width:0;flex:1;background:var(--ui-card);border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:12px;padding:8px 9px}
+/* Closed sheets must not cast shadows into the bottom navigation. */
+.pickerSheet:not(.open), .templateWheelSheet:not(.open), .drawer:not(.open) {
+  box-shadow: none !important;
+}
 </style>
 <link rel="stylesheet" href="pos-health.css">
 </head>

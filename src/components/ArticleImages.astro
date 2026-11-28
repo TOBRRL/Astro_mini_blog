@@ -1,0 +1,40 @@
+<dialog class="image-viewer" aria-label="文章图片预览">
+  <button class="image-close" type="button" aria-label="关闭图片预览">关闭 · ESC</button>
+  <img alt="" /><p class="image-caption"></p>
+</dialog>
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>(".image-viewer");
+  const preview = dialog?.querySelector("img");
+  const caption = dialog?.querySelector(".image-caption");
+  if (dialog && preview && caption) {
+    document.querySelectorAll<HTMLImageElement>("article img").forEach(image => {
+      if (image.closest("a, button")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "article-image-button";
+      button.setAttribute("aria-label", `放大图片：${image.alt || "文章配图"}`);
+      image.replaceWith(button);
+      button.append(image);
+      button.addEventListener("click", () => {
+        preview.src = image.currentSrc || image.src;
+        preview.alt = image.alt;
+        caption.textContent = image.closest("figure")?.querySelector("figcaption")?.textContent || image.alt;
+        dialog.showModal();
+      });
+    });
+    dialog.querySelector("button")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", event => { if (event.target === dialog) dialog.close(); });
+  }
+</script>
+<style is:global>
+article img { max-width:100%; height:auto; margin:28px auto; display:block; object-fit:contain; }
+.article-image-button { display:block; max-width:100%; margin:0 auto; padding:0; background:none; border:0; cursor:zoom-in; }
+.article-image-button:focus-visible { outline:2px solid #1958c9; outline-offset:5px; }
+.image-viewer { width:min(1200px,96vw); max-height:94vh; border:0; border-radius:12px; background:#10151d; color:white; padding:54px 20px 20px; }
+.image-viewer::backdrop { background:rgba(7,12,20,.86); }
+.image-viewer img { max-width:100%; max-height:72vh; width:auto; height:auto; margin:0 auto; display:block; border:0; object-fit:contain; }
+.image-viewer .image-close { position:absolute; top:14px; right:18px; border:1px solid #637083; background:transparent; color:white; padding:7px 12px; border-radius:5px; cursor:pointer; }
+.image-viewer .image-caption { text-align:center; font-size:14px; margin:14px 0 0; color:#d4dce7; }
+article figure { margin:28px 0; }
+article figcaption { color:#647080; text-align:center; font-size:14px; line-height:1.7; margin-top:-12px; }
+</style>

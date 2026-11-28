@@ -2,6 +2,7 @@
 import { type CollectionEntry, getCollection, render } from "astro:content";
 import Layout from "../../layouts/Layout.astro";
 import LeftNav from "../../components/LeftNav.astro";
+import ArticleImages from "../../components/ArticleImages.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 
 export async function getStaticPaths() {
@@ -62,6 +63,7 @@ const { tags } = post.data;
       <Content />
     </article>
   </main>
+  <ArticleImages />
 </Layout>
 
 <script>

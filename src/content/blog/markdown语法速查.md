@@ -2,7 +2,7 @@
 title: "markdown语法速查"
 description: "markdown基本语法。"
 date: "2026-04-16"
-tags: ["markdown", "杂学"]
+tags: ["杂学"]
 ---
 #### [语法速查表](https://markdown.com.cn/cheat-sheet.html)
 

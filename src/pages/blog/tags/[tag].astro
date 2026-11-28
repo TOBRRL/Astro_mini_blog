@@ -1,57 +1,15 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../../../layouts/Layout.astro';
-import LeftNav from '../../../components/LeftNav.astro'; // 必须引入
-
+import { getCollection } from "astro:content";
+import TagsLayout from "../../../layouts/TagsLayout.astro";
+import { blogTags } from "../../../tags";
 export async function getStaticPaths() {
-  const allPosts = await getCollection('blog');
-  const uniqueTags = [...new Set(allPosts.map((post) => post.data.tags || []).flat())];
-
-  return uniqueTags.map((tag) => {
-    const filteredPosts = allPosts.filter((post) => post.data.tags.includes(tag));
-    return {
-      params: { tag },
-      props: { posts: filteredPosts },
-    };
-  });
+  const allPosts = await getCollection("blog");
+  return blogTags.map(topic => ({ params: { tag: topic.name }, props: { topic, posts: allPosts.filter(post => post.data.tags.includes(topic.name)).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf()) } }));
 }
-
-const { tag } = Astro.params;
-const { posts } = Astro.props;
+const { topic, posts } = Astro.props;
 ---
-
-<Layout title={`Tag: ${tag}`}>
-  <div class="fixed left-16 top-32 hidden lg:block w-32">
-    <LeftNav />
-  </div>
-
-  <main class="lg:ml-44 max-w-4xl text-left">
-    <div class="flex items-center gap-3 mb-12">
-      <span class="text-xs font-bold tracking-[0.3em] uppercase text-blue-400 opacity-80">Tag //</span>
-      <h1 class="text-xl font-mono uppercase text-zinc-900">{tag}</h1>
-    </div>
-
-    <ul class="flex flex-col gap-8 p-0 m-0">
-  {posts.map((post) => (
-    /* 核心：list-none 去掉点，但它依然是 block 容器 */
-    <li class="group list-none">
-      <a href={`/blog/${post.id}/`} class="block no-underline">
-        <div class="flex items-baseline justify-between gap-4">
-          <span class="text-2xl font-black text-black group-hover:text-blue-600 transition-all group-hover:translate-x-2">
-            {post.data.title}
-          </span>
-          
-          <span class="text-[12px] font-mono opacity-50 uppercase shrink-0">
-            {post.data.date?.toISOString().split('T')[0]}
-          </span>
-        </div>
-      </a>
-    </li>
-  ))}
-</ul>
-
-    <a href="/blog/tags/" class="inline-block mt-12 text-xs font-mono text-zinc-400 hover:text-blue-500">
-      [ BACK TO INDEX ]
-    </a>
-  </main>
-</Layout>
+<TagsLayout title={`${topic.name} · ACCIRE's Blog`} description={topic.description}>
+  <header class="tag-masthead"><p class="kicker">{topic.label}</p><h1>{topic.name}</h1><p class="lead">{topic.description}</p><span class="meta">{posts.length} 篇文章 · 按发布时间排列</span></header>
+  <nav class="tag-switcher" aria-label="主题选择"><a href="/blog/tags/">全部主题</a>{blogTags.map(tag => <a href={`/blog/tags/${tag.name}/`} aria-current={tag.name === topic.name ? "page" : undefined}>{tag.name}</a>)}</nav>
+  {posts.length ? <ul class="article-list">{posts.map(post => <li><a href={`/blog/${post.id}/`}><time class="meta" datetime={post.data.date.toISOString()}>{post.data.date.toISOString().slice(0,10)}</time><h2>{post.data.title}</h2><p>{post.data.description}</p></a></li>)}</ul> : <section class="empty"><h2>下一篇，从这里开始。</h2><p class="lead">这个主题还没有发布文章。</p><a href="/blog/">先看看其他文章</a></section>}
+</TagsLayout>

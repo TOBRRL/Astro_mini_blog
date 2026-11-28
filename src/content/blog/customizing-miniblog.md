@@ -2,6 +2,7 @@
 title: "Customizing Miniblog"
 description: "The basics of how to customize this template."
 date: "Apr 15 2026"
+tags: ["杂学"]
 image: "../../assets/blog-placeholder-2.jpg"
 ---
 

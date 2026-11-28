@@ -1,0 +1,32 @@
+---
+import Layout from "./Layout.astro";
+import LeftNav from "../components/LeftNav.astro";
+interface Props { title: string; description?: string }
+const { title, description } = Astro.props;
+---
+<Layout title={title} description={description}>
+  <div class="fixed left-16 top-32 hidden lg:block w-32"><LeftNav /></div>
+  <main class="tag-page"><slot /></main>
+</Layout>
+<style is:global>
+.tag-page { max-width: 860px; padding: 30px 0 60px; }
+.tag-page h1 { font-size: clamp(36px, 5vw, 52px); letter-spacing: -.05em; line-height: 1.2; font-weight: 750; margin: 14px 0 20px; }
+.tag-page .kicker { font: 14px var(--font-mono), monospace; letter-spacing: .12em; color: #1958c9; margin: 0; }
+.tag-page .lead { font-size: 17px; line-height: 1.85; color: #647080; max-width: 580px; }
+.tag-page .meta { font-size: 14px; color: #647080; }
+.tag-page .tag-masthead { border-bottom: 1px solid #dce2eb; padding-bottom: 30px; margin-bottom: 30px; }
+.tag-page a:focus-visible { outline: 2px solid #1958c9; outline-offset: 5px; }
+.tag-page .tag-switcher { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 32px; }
+.tag-page .tag-switcher a { border: 1px solid #dce2eb; border-radius: 6px; padding: 9px 16px; text-decoration: none; font-size: 14px; }
+.tag-page .tag-switcher a[aria-current="page"] { background: #172434; color: white; border-color: #172434; }
+.tag-page .article-list { list-style: none; padding: 0; margin: 0; }
+.tag-page .article-list li { list-style: none; border-bottom: 1px solid #e3e8ee; }
+.tag-page .article-list a { display: block; text-decoration: none; padding: 24px 0; }
+.tag-page .article-list a:hover h2 { color: #1958c9; }
+.tag-page .article-list h2 { margin: 8px 0; font-size: 23px; font-weight: 650; }
+.tag-page .article-list p { margin: 8px 0 0; color: #647080; font-size: 16px; line-height: 1.8; }
+.tag-page .empty { padding: 48px 28px; background: #f6f8fb; border: 1px dashed #cdd6e2; border-radius: 10px; }
+.tag-page .empty h2 { margin: 0 0 12px; font-size: 23px; }
+@media (min-width: 1024px) { .tag-page { margin-left: 14rem; } }
+@media (max-width: 600px) { .tag-page { padding-top: 12px; } }
+</style>
