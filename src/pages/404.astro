@@ -2,9 +2,23 @@
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout>
-  <main class="[&_p]:text-muted-foreground">
-    <h2>Not Found</h2>
-    <p>There's nothing here!</p>
+<Layout title="404 · ACCIRE / BLOG">
+  <main style="padding: 48px 0; max-width: 480px;">
+    <p style="font-family: var(--folio-mono); color: var(--folio-bronze); margin: 0 0 10px;">
+      #404
+    </p>
+    <h1
+      style="font-family: var(--folio-serif); font-size: 1.75rem; color: var(--folio-ink); margin: 0 0 14px;"
+    >
+      页面不存在
+    </h1>
+    <p style="margin: 0;">
+      <a
+        href="/blog/"
+        style="color: var(--folio-muted); text-decoration: underline; text-underline-offset: 4px;"
+      >
+        返回文章列表
+      </a>
+    </p>
   </main>
 </Layout>

@@ -1,172 +1,246 @@
 ---
 import { type CollectionEntry, getCollection, render } from "astro:content";
-import Layout from "../../layouts/Layout.astro";
-import LeftNav from "../../components/LeftNav.astro";
 import ArticleImages from "../../components/ArticleImages.astro";
-import TableOfContents from "../../components/TableOfContents.astro";
+import Layout from "../../layouts/Layout.astro";
+import { buildFrameNumberMap, formatFullDate } from "../../lib/folio";
 
 export async function getStaticPaths() {
   const posts = await getCollection("blog");
+  const frameMap = buildFrameNumberMap(posts);
   return posts.map((post) => ({
     params: { slug: post.id },
-    props: post,
+    props: {
+      post,
+      frameNo: frameMap.get(post.id) ?? "#01",
+    },
   }));
 }
 
-type Props = CollectionEntry<"blog">;
+interface Props {
+  post: CollectionEntry<"blog">;
+  frameNo: string;
+}
 
-const post = Astro.props;
+const { post, frameNo } = Astro.props;
 const { Content, headings } = await render(post);
-const { tags } = post.data;
+const tags = post.data.tags ?? [];
+const fullDate = formatFullDate(post.data.date);
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
 ---
 
 <Layout
-  title={post.data.title}
+  title={`${post.data.title} · ACCIRE / BLOG`}
   description={post.data.description}
   image={post.data.image}
 >
-  <div class="fixed left-16 top-32 hidden lg:block w-32">
-    <LeftNav />
+  {/* Mobile Collapsed Horizontal Film-Header Strip (< 900px) */}
+  <div class="folio-mobile-filmbar">
+    <span class="mob-sprocket" aria-hidden="true"></span>
+    <span class="mob-frame">{frameNo}</span>
+    <span aria-hidden="true">·</span>
+    <time datetime={post.data.date.toISOString()}>{fullDate}</time>
+    {
+      tags.map((tag: string) => (
+        <>
+          <span aria-hidden="true">·</span>
+          <a href={`/blog/tags/${tag}/`}>{tag}</a>
+        </>
+      ))
+    }
   </div>
 
-  <div class="fixed right-6 top-32 hidden xl:block w-48">
-    <TableOfContents headings={headings} />
-  </div>
+  <div class="folio-article-grid">
+    {/* Desktop 24% Sticky Film-Margin Rail (>= 900px) */}
+    <aside class="folio-article-rail" aria-label="文章信息与章节">
+      <div class="folio-article-rail-sticky">
+        <div class="folio-article-meta">
+          <span class="meta-frame">{frameNo}</span>
+          <time class="meta-date" datetime={post.data.date.toISOString()}>
+            {fullDate}
+          </time>
+          {
+            tags.length > 0 && (
+              <div class="meta-tags">
+                {tags.map((tag: string) => (
+                  <a class="folio-tag-chip" href={`/blog/tags/${tag}/`}>
+                    {tag}
+                  </a>
+                ))}
+              </div>
+            )
+          }
+        </div>
 
-  <main class="lg:ml-44 xl:mr-56 max-w-4xl text-left pt-0 !mt-16">
-    <div class="flex items-baseline justify-between gap-4 mb-4">
-      <h1 class="text-3xl font-bold text-black uppercase leading-tight m-0">
-        {post.data.title}
-      </h1>
-      <span class="text-[12px] font-mono opacity-50 uppercase shrink-0">
-        {post.data.date?.toISOString().split('T')[0]}
-      </span>
-    </div>
-
-    {tags && tags.length > 0 && (
-      <div class="flex flex-wrap gap-4 mb-8 items-center border-b border-zinc-100 pb-6">
-        <span class="text-[10px] text-zinc-400 font-bold tracking-[0.2em] uppercase">
-          Filed under:
-        </span>
-        {tags.map((tag: string) => (
-          <a 
-            href={`/blog/tags/${tag}/`}
-            class="text-[11px] font-mono font-bold text-zinc-500 hover:text-black transition-colors uppercase tracking-widest"
-          >
-            # {tag}
-          </a>
-        ))}
+        {
+          tocHeadings.length > 0 && (
+            <nav class="folio-toc" aria-label="章节锚点">
+              {tocHeadings.map((h, idx) => (
+                <a
+                  href={`#${h.slug}`}
+                  data-toc-link={h.slug}
+                  data-depth={String(h.depth)}
+                  class={idx === 0 ? "is-active" : undefined}
+                >
+                  {h.text.replace(/^\+\s*/, "")}
+                </a>
+              ))}
+            </nav>
+          )
+        }
       </div>
-    )}
+    </aside>
 
-    <article class="prose prose-zinc max-w-none">
-      <Content />
-    </article>
-  </main>
-  <ArticleImages />
+    {/* Right 76% Golden-Measure Reading Canvas */}
+    <main class="folio-article-main">
+      <div class="folio-article-measure">
+        <header class="folio-article-head">
+          <h1 class="folio-article-title">{post.data.title}</h1>
+        </header>
+
+        <article class="folio-prose">
+          <Content />
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <ArticleImages frameNumber={frameNo} />
 </Layout>
 
 <script>
-  const setupFoldableHeadings = () => {
-    const article = document.querySelector('article');
+  const enhanceArticlePage = () => {
+    const article = document.querySelector<HTMLElement>(".folio-prose");
     if (!article) return;
 
-    const headings = article.querySelectorAll('h1, h2, h3, h4, h5, h6');
-    headings.forEach(heading => {
-      if (heading.textContent?.includes('+')) {
-        if (heading.parentElement?.tagName === 'DETAILS') return;
+    // 1. Preserve & upgrade foldable "+Heading" syntax into <details open>
+    const headings = article.querySelectorAll<HTMLElement>("h1, h2, h3, h4, h5, h6");
+    headings.forEach((heading) => {
+      const rawText = heading.textContent?.trim() ?? "";
+      if (!rawText.startsWith("+")) return;
+      if (heading.parentElement?.tagName === "DETAILS") return;
 
-        const details = document.createElement('details');
-        details.open = true; 
-        
-        if (heading.id) {
-          details.id = heading.id;
-          heading.removeAttribute('id');
+      const details = document.createElement("details");
+      details.open = true;
+
+      if (heading.id) {
+        details.id = heading.id;
+        heading.removeAttribute("id");
+      }
+
+      const summary = document.createElement("summary");
+      summary.classList.add(heading.tagName.toLowerCase());
+      summary.innerHTML = heading.innerHTML.replace(/^\s*\+\s*/, "");
+      details.appendChild(summary);
+
+      const currentLevel = parseInt(heading.tagName.substring(1), 10);
+      let next = heading.nextElementSibling;
+      while (next) {
+        if (/^H[1-6]$/.test(next.tagName)) {
+          const nextLevel = parseInt(next.tagName.substring(1), 10);
+          if (nextLevel <= currentLevel) break;
         }
+        const nodeToMove = next;
+        next = next.nextElementSibling;
+        details.appendChild(nodeToMove);
+      }
 
-        const summary = document.createElement('summary');
-        summary.classList.add(heading.tagName.toLowerCase());
-        summary.innerHTML = heading.innerHTML.replace('+', '');
-        details.appendChild(summary);
+      heading.parentNode?.insertBefore(details, heading);
+      heading.remove();
+    });
 
-        const currentLevel = parseInt(heading.tagName.substring(1));
-        let next = heading.nextElementSibling;
+    // 2. Wrap <pre> code blocks into contact-sheet specimen blocks
+    article.querySelectorAll<HTMLPreElement>("pre").forEach((pre) => {
+      if (pre.parentElement?.classList.contains("code-specimen")) return;
 
-        while (next) {
-          const nextTagName = next.tagName;
-          if (/^H[1-6]$/.test(nextTagName)) {
-            const nextLevel = parseInt(nextTagName.substring(1));
-            if (nextLevel <= currentLevel) break;
-          }
-          const nodeToMove = next;
-          next = next.nextElementSibling;
-          details.appendChild(nodeToMove);
-        }
+      const rawLang =
+        pre.getAttribute("data-language") ||
+        pre.querySelector("code")?.className.match(/language-(\S+)/)?.[1] ||
+        "";
+      const isPlain = !rawLang || rawLang === "plaintext" || rawLang === "text";
 
-        heading.parentNode?.insertBefore(details, heading);
-        heading.remove();
+      const wrapper = document.createElement("div");
+      wrapper.className = isPlain ? "code-specimen is-plain" : "code-specimen";
+
+      const bindCopy = (btn: HTMLButtonElement) => {
+        btn.addEventListener("click", async () => {
+          const text = pre.querySelector("code")?.textContent ?? pre.textContent ?? "";
+          try {
+            await navigator.clipboard.writeText(text);
+            btn.textContent = "[已复制]";
+            setTimeout(() => {
+              btn.textContent = "[复制]";
+            }, 1600);
+          } catch (_) {}
+        });
+      };
+
+      pre.replaceWith(wrapper);
+
+      if (isPlain) {
+        const floatBtn = document.createElement("button");
+        floatBtn.type = "button";
+        floatBtn.className = "code-copy-floating";
+        floatBtn.textContent = "[复制]";
+        bindCopy(floatBtn);
+        wrapper.append(pre, floatBtn);
+      } else {
+        const bar = document.createElement("div");
+        bar.className = "code-specimen-bar";
+        const langLabel = document.createElement("span");
+        langLabel.textContent = rawLang;
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "code-copy-btn";
+        copyBtn.textContent = "[复制]";
+        bindCopy(copyBtn);
+        bar.append(langLabel, copyBtn);
+        wrapper.append(bar, pre);
       }
     });
+
+    // 3. Wrap tables for clean mobile horizontal scrolling
+    article.querySelectorAll<HTMLTableElement>("table").forEach((table) => {
+      if (table.parentElement?.classList.contains("table-wrap")) return;
+      const wrap = document.createElement("div");
+      wrap.className = "table-wrap";
+      table.replaceWith(wrap);
+      wrap.appendChild(table);
+    });
+
+    // 4. Scroll-spy active state for left-rail section anchors
+    const tocLinks = Array.from(
+      document.querySelectorAll<HTMLAnchorElement>(".folio-toc a[data-toc-link]"),
+    );
+    if (tocLinks.length > 0) {
+      const targets = tocLinks
+        .map((link) => {
+          const id = link.dataset.tocLink;
+          return id ? document.getElementById(id) : null;
+        })
+        .filter((el): el is HTMLElement => Boolean(el));
+
+      const setActive = (id: string) => {
+        tocLinks.forEach((link) => {
+          link.classList.toggle("is-active", link.dataset.tocLink === id);
+        });
+      };
+
+      const observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+          if (visible.length > 0 && visible[0].target.id) {
+            setActive(visible[0].target.id);
+          }
+        },
+        { rootMargin: "-10% 0px -72% 0px", threshold: 0 },
+      );
+
+      targets.forEach((el) => observer.observe(el));
+    }
   };
 
-  document.addEventListener('astro:page-load', setupFoldableHeadings);
-  setupFoldableHeadings();
+  enhanceArticlePage();
+  document.addEventListener("astro:page-load", enhanceArticlePage);
 </script>
-
-<style is:global>
-  /* 统一左侧导航字重 */
-  .fixed.left-16 a {
-    font-weight: 800 !important;
-    text-transform: uppercase;
-  }
-
-  html {
-    scroll-behavior: smooth;
-  }
-
-  article :is(h1, h2, h3, h4, h5, h6), 
-  summary {
-    color: #000 !important;
-    font-weight: 800 !important;
-    line-height: 1.3 !important;
-    letter-spacing: -0.025em !important;
-    display: flex !important;
-    align-items: center !important;
-    margin-top: 2.5rem !important;
-    margin-bottom: 1rem !important;
-  }
-
-  article blockquote {
-    border-left: 4px solid #3b82f6 !important;
-    background-color: #f8fafc !important; 
-    padding: 1rem 1.5rem !important;
-    margin: 2rem 0 !important;
-    font-style: italic !important;
-    color: #475569 !important;
-  }
-
-  article li {
-    display: list-item !important;
-    list-style-position: inside !important;
-    margin-bottom: 0.5rem !important;
-  }
-
-  summary {
-    cursor: pointer !important;
-    list-style: none !important;
-    outline: none !important;
-  }
-
-  summary::after {
-    content: "▼";
-    font-size: 0.6em;
-    margin-left: 0.5rem;
-    transition: transform 0.3s ease;
-  }
-
-  details:not([open]) summary::after {
-    transform: rotate(-90deg);
-  }
-
-  summary::-webkit-details-marker { display: none !important; }
-</style>

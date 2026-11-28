@@ -24,8 +24,7 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
   <Head title={title} description={description} image={image} />
   <body>
     {!isHomePage && <Header />}
-
-    <div class="mx-auto w-full max-w-6xl px-6 py-4 pt-3relative">
+    <div class="folio-shell">
       <slot />
     </div>
   </body>

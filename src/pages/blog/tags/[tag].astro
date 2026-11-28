@@ -1,15 +1,207 @@
 ---
 import { getCollection } from "astro:content";
 import TagsLayout from "../../../layouts/TagsLayout.astro";
+import {
+  buildFrameNumberMap,
+  formatFullDate,
+  formatShortDate,
+  formatYear,
+  sortPostsDesc,
+} from "../../../lib/folio";
 import { blogTags } from "../../../tags";
+
 export async function getStaticPaths() {
-  const allPosts = await getCollection("blog");
-  return blogTags.map(topic => ({ params: { tag: topic.name }, props: { topic, posts: allPosts.filter(post => post.data.tags.includes(topic.name)).sort((a,b) => b.data.date.valueOf()-a.data.date.valueOf()) } }));
+  const allPosts = sortPostsDesc(await getCollection("blog"));
+  const frameMap = buildFrameNumberMap(allPosts);
+  const tagCounts = Object.fromEntries(
+    blogTags.map((t) => [
+      t.name,
+      allPosts.filter((p) => p.data.tags.includes(t.name)).length,
+    ]),
+  );
+
+  return blogTags.map((topic) => ({
+    params: { tag: topic.name },
+    props: {
+      topic,
+      posts: allPosts.filter((post) => post.data.tags.includes(topic.name)),
+      frameObject: Object.fromEntries(frameMap),
+      tagCounts,
+    },
+  }));
 }
-const { topic, posts } = Astro.props;
+
+const { topic, posts, frameObject, tagCounts } = Astro.props;
 ---
-<TagsLayout title={`${topic.name} · ACCIRE's Blog`} description={topic.description}>
-  <header class="tag-masthead"><p class="kicker">{topic.label}</p><h1>{topic.name}</h1><p class="lead">{topic.description}</p><span class="meta">{posts.length} 篇文章 · 按发布时间排列</span></header>
-  <nav class="tag-switcher" aria-label="主题选择"><a href="/blog/tags/">全部主题</a>{blogTags.map(tag => <a href={`/blog/tags/${tag.name}/`} aria-current={tag.name === topic.name ? "page" : undefined}>{tag.name}</a>)}</nav>
-  {posts.length ? <ul class="article-list">{posts.map(post => <li><a href={`/blog/${post.id}/`}><time class="meta" datetime={post.data.date.toISOString()}>{post.data.date.toISOString().slice(0,10)}</time><h2>{post.data.title}</h2><p>{post.data.description}</p></a></li>)}</ul> : <section class="empty"><h2>下一篇，从这里开始。</h2><p class="lead">这个主题还没有发布文章。</p><a href="/blog/">先看看其他文章</a></section>}
+
+<TagsLayout title={`${topic.name} · ACCIRE / BLOG`}>
+  <nav class="tag-filter-strip" aria-label="标签切换">
+    <a class="tag-filter-item" href="/blog/tags/">全部</a>
+    {
+      blogTags.map((tag) => {
+        const cnt = String(tagCounts[tag.name] ?? 0).padStart(2, "0");
+        const isCurrent = tag.name === topic.name;
+        return (
+          <a
+            class="tag-filter-item"
+            href={`/blog/tags/${tag.name}/`}
+            aria-current={isCurrent ? "page" : undefined}
+          >
+            <span>{tag.name}</span>
+            <span class="tag-filter-cnt">{cnt}</span>
+          </a>
+        );
+      })
+    }
+  </nav>
+
+  {
+    posts.length > 0 ? (
+      <main class="folio-ledger" aria-label={`${topic.name} 文章列表`}>
+        {posts.map((post, index) => {
+          const year = formatYear(post.data.date);
+          const prevYear = index > 0 ? formatYear(posts[index - 1].data.date) : null;
+          const showYear = year !== prevYear;
+          const frameNo = frameObject[post.id] ?? "#01";
+          const shortDate = formatShortDate(post.data.date);
+          const fullDate = formatFullDate(post.data.date);
+          const tags = post.data.tags ?? [];
+
+          return (
+            <div class="folio-row">
+              <div class="folio-row-rail">
+                {showYear ? (
+                  <div class="folio-year-mark">
+                    <span class="folio-year-num">{year}</span>
+                    <span class="folio-year-bar" aria-hidden="true" />
+                  </div>
+                ) : (
+                  <span aria-hidden="true" />
+                )}
+                <div class="folio-exposure">
+                  <span class="folio-frame-no">{frameNo}</span>
+                  <time class="folio-short-date" datetime={post.data.date.toISOString()}>
+                    {shortDate}
+                  </time>
+                </div>
+              </div>
+
+              <div class="folio-plate-wrap">
+                <article class="folio-plate">
+                  <a class="folio-plate-link" href={`/blog/${post.id}/`}>
+                    {post.data.title}
+                  </a>
+
+                  <div class="folio-full-date-mobile">
+                    <time datetime={post.data.date.toISOString()}>{fullDate}</time>
+                    {tags.map((t: string) => (
+                      <>
+                        <span aria-hidden="true">·</span>
+                        <span class="mob-tag">{t}</span>
+                      </>
+                    ))}
+                  </div>
+
+                  {tags.length > 0 && (
+                    <div class="folio-plate-tags">
+                      {tags.map((t: string) => (
+                        <a class="folio-tag-chip" href={`/blog/tags/${t}/`}>
+                          {t}
+                        </a>
+                      ))}
+                    </div>
+                  )}
+                </article>
+              </div>
+            </div>
+          );
+        })}
+      </main>
+    ) : (
+      <main class="tag-single-empty" aria-label="暂无文章">
+        <span class="tag-single-dash">—</span>
+        <div class="tag-single-frame" aria-hidden="true" />
+      </main>
+    )
+  }
 </TagsLayout>
+
+<style>
+  .tag-filter-strip {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 22px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--folio-rule-soft);
+  }
+
+  .tag-filter-item {
+    position: relative;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 0;
+    font-family: var(--folio-sans);
+    font-size: 0.92rem;
+    color: var(--folio-muted);
+    text-decoration: none;
+    transition: color 0.18s ease;
+  }
+
+  .tag-filter-item:hover {
+    color: var(--folio-ink);
+  }
+
+  .tag-filter-item[aria-current="page"] {
+    color: var(--folio-ink);
+    font-weight: 600;
+  }
+
+  .tag-filter-item[aria-current="page"]::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -2px;
+    height: 2px;
+    background-color: var(--folio-bronze);
+  }
+
+  .tag-filter-cnt {
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-bronze);
+  }
+
+  .tag-single-empty {
+    position: relative;
+    padding: 36px 0 24px 36px;
+    max-width: 460px;
+  }
+
+  .tag-single-empty::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 24px;
+    bottom: 0;
+    width: 12px;
+    background-image: var(--sprocket-svg);
+    background-repeat: repeat-y;
+    background-position: left 4px;
+  }
+
+  .tag-single-dash {
+    display: block;
+    font-family: var(--folio-serif);
+    font-size: 1.5rem;
+    color: var(--folio-faint);
+    margin-bottom: 16px;
+  }
+
+  .tag-single-frame {
+    height: 112px;
+    border: 1px dashed var(--folio-rule);
+  }
+</style>

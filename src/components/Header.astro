@@ -1,13 +1,52 @@
 ---
-/* 逻辑说明：保持与侧边栏一致的 16 单位偏移量 */
+const pathname = Astro.url.pathname;
+const isTagsSection = pathname.startsWith("/blog/tags");
+const isPostsSection = pathname.startsWith("/blog") && !isTagsSection;
 ---
-<header class="mb-12 leading-snug [&_p]:my-0">
-  <div class="md:fixed md:top-6 md:left-16 md:text-left static">
-    <p>
-      <a class="font-medium no-underline text-xl" href="/blog/">ACCIRE / BLOG</a>
-    </p>
-  </div>
-  <nav class="flex gap-5 pt-4 lg:hidden" aria-label="博客导航">
-    <a href="/blog/">文章</a><a href="/blog/tags/">标签</a><a href="/blog/rss.xml">RSS</a>
-  </nav>
-</header>
+
+<div class="folio-ruler" aria-hidden="true"></div>
+<div class="folio-shell" style="padding-bottom: 0;">
+  <header class="folio-header">
+    <a class="folio-brand" href="/blog/">ACCIRE / BLOG</a>
+    <nav class="folio-nav" aria-label="博客导航">
+      <a href="/blog/" aria-current={isPostsSection ? "page" : undefined}>文章</a>
+      <a href="/blog/tags/" aria-current={isTagsSection ? "page" : undefined}>标签</a>
+      <a href="/blog/rss.xml">RSS</a>
+      <button
+        type="button"
+        class="folio-theme-btn"
+        data-theme-toggle
+        aria-label="切换日间与夜间模式"
+        title="切换日间／夜间模式"
+      >
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.5" />
+          <path d="M10 2.5A7.5 7.5 0 0 0 10 17.5Z" fill="currentColor" />
+        </svg>
+      </button>
+    </nav>
+  </header>
+</div>
+
+<script is:inline>
+  (function () {
+    function bindThemeButtons() {
+      var btns = document.querySelectorAll("[data-theme-toggle]");
+      btns.forEach(function (btn) {
+        if (btn.dataset.bound === "1") return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", function () {
+          var nextDark = !document.documentElement.classList.contains("dark");
+          document.documentElement.classList.toggle("dark", nextDark);
+          try {
+            localStorage.setItem("accire-blog-theme", nextDark ? "dark" : "light");
+          } catch (_) {}
+          var meta = document.getElementById("folio-theme-color");
+          if (meta) meta.setAttribute("content", nextDark ? "#10100F" : "#F5F3EF");
+        });
+      });
+    }
+    bindThemeButtons();
+    document.addEventListener("astro:page-load", bindThemeButtons);
+  })();
+</script>

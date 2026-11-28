@@ -43,7 +43,11 @@ export default defineConfig({
   ],
   markdown: {
     shikiConfig: {
-      theme: "catppuccin-latte",
+      themes: {
+        light: "vitesse-light",
+        dark: "vitesse-dark",
+      },
+      defaultColor: false,
     },
   },
 });
