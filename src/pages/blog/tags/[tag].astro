@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import LeftNav from '../../components/LeftNav.astro'; // 必须引入
+import Layout from '../../../layouts/Layout.astro';
+import LeftNav from '../../../components/LeftNav.astro'; // 必须引入
 
 export async function getStaticPaths() {
   const allPosts = await getCollection('blog');
@@ -35,7 +35,7 @@ const { posts } = Astro.props;
   {posts.map((post) => (
     /* 核心：list-none 去掉点，但它依然是 block 容器 */
     <li class="group list-none">
-      <a href={`/blog/${post.id}`} class="block no-underline">
+      <a href={`/blog/${post.id}/`} class="block no-underline">
         <div class="flex items-baseline justify-between gap-4">
           <span class="text-2xl font-black text-black group-hover:text-blue-600 transition-all group-hover:translate-x-2">
             {post.data.title}
@@ -50,7 +50,7 @@ const { posts } = Astro.props;
   ))}
 </ul>
 
-    <a href="/tags" class="inline-block mt-12 text-xs font-mono text-zinc-400 hover:text-blue-500">
+    <a href="/blog/tags/" class="inline-block mt-12 text-xs font-mono text-zinc-400 hover:text-blue-500">
       [ BACK TO INDEX ]
     </a>
   </main>

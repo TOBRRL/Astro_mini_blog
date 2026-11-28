@@ -49,7 +49,7 @@ const { tags } = post.data;
         </span>
         {tags.map((tag: string) => (
           <a 
-            href={`/tags/${tag}`} 
+            href={`/blog/tags/${tag}/`}
             class="text-[11px] font-mono font-bold text-zinc-500 hover:text-black transition-colors uppercase tracking-widest"
           >
             # {tag}

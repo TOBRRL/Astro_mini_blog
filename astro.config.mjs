@@ -9,7 +9,12 @@ import { SITE_URL } from "./src/consts";
 // https://astro.build/config
 export default defineConfig({
   site: SITE_URL,
-  integrations: [mdx(), sitemap()],
+  trailingSlash: "ignore",
+  redirects: {
+    "/tags": "/blog/tags/",
+    "/tags/[tag]": "/blog/tags/[tag]",
+  },
+  integrations: [mdx(), sitemap({ customPages: [new URL("aosbody/", SITE_URL).href] })],
   vite: {
     plugins: [tailwindcss()],
   },

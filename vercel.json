@@ -1,0 +1,8 @@
+{
+  "trailingSlash": true,
+  "redirects": [
+    { "source": "/tags", "destination": "/blog/tags/", "permanent": true },
+    { "source": "/tags/:tag", "destination": "/blog/tags/:tag/", "permanent": true },
+    { "source": "/rss.xml", "destination": "/blog/rss.xml", "permanent": true }
+  ]
+}

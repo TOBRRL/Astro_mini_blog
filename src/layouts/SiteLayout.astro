@@ -1,0 +1,21 @@
+---
+import { SITE_URL } from "../consts";
+interface Props { title?: string; description?: string }
+const { title = "ACCIRE", description = "ACCIRE 的个人空间：文字、项目与持续探索。" } = Astro.props;
+---
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{title}</title><meta name="description" content={description} />
+<link rel="canonical" href={new URL(Astro.url.pathname, SITE_URL)} />
+<link rel="icon" href="/favicon.svg" /><meta name="theme-color" content="#0b1114" />
+<meta property="og:title" content={title} /><meta property="og:description" content={description} />
+</head><body><slot /></body>
+</html>
+<style is:global>
+* { box-sizing: border-box; }
+body { margin: 0; background: #0b1114; color: #e8efed; font-family: "Segoe UI", "Microsoft YaHei", sans-serif; font-size: 16px; }
+a { color: inherit; } a:focus-visible { outline: 2px solid #8af0ce; outline-offset: 6px; }
+::selection { background: #8af0ce; color: #0b1114; }
+</style>
