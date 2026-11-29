@@ -57,17 +57,67 @@ updated: "2026-11-29"
 - Time | Hans Zimmer
 
 ## 游戏
+### 2020
+- Arcaea | lowiro | https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/42/7b/29/427b29bb-e110-1d0d-f5c3-486d5111f94c/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg
+- 影之诗 | Cygames | 453480
+- 星露谷物语 | ConcernedApe | 413150
+- 空洞骑士 | Team Cherry | 367520
+
+### 2021
+- 战地1 | DICE | 1238840
+- 求生之路2 | Valve | 550
+- 欧洲卡车模拟2 | SCS Software | 227300
+- 雀魂麻将 | Cat Food Studio | 1329410
+- 疑案追声 | NEXT Studios | 942970
+- 模拟大鹅 | House House | 837470
+
+### 2022
+- 行尸走肉：终极版 | Telltale Games | 1449690
+- 弹丸论破V3 | Spike Chunsoft | 567640
+- 弹丸论破2 | Spike Chunsoft | 413420
+- 弹丸论破 | Spike Chunsoft | 413410
+- 主播女孩重度依赖 | xemono | 1451940
+- 罪恶装备：奋战 | Arc System Works | 1384160
+- 哈迪斯 | Supergiant Games | 1145360
+- 群星 | Paradox Development Studio | 281990
+- 暖雪 | BadMudStudio | 1296830
+- 节奏医生 | 7th Beat Games | 774181
+- 东方夜雀食堂 | 二色幽紫蝶 | 1584090
+- 脑叶公司 | ProjectMoon | 568220
+
+### 2023
+- 最终幻想14 | Square Enix | 39210
+- 八方旅人2 | Square Enix | 1971650
+- 僵尸毁灭工程 | The Indie Stone | 108600
+- 土豆兄弟 | Blobfish | 1942280
+- 荒野大镖客2 | Rockstar Games | 1174180
+- 渔帆暗涌 | Black Salt Games | 1562430
+
 ### 2024
 - 阴暗森林 | Acid Wizard Studio | 274520
+- 艾尔登法环 | FromSoftware | 1245620
+- 极乐迪斯科 | ZA/UM | 632470
+- 饿殍：明末千里行 | 零创游戏 | 2593370
+- 三伏 | Shiying Studio | 1880330
 - 小丑牌 | LocalThunk | 2379780
+- 潜水员戴夫 | MINTROCKET | 1868140
+- 这是我的战争 | 11 bit studios | 282070
+- 逆转裁判123 精选集 | CAPCOM | 787480
+- 女神异闻录5 皇家版 | ATLUS | 1687950
 
 ### 2025
 - 米塔 | AIHASTO | 2527500
 - 传说之下 | Toby Fox | 391540
 - 中国式相亲 | 波浪科技 | 2103130
 - 都市传说解体中心 | Hakababunko | 2089600
-- 三伏 | Shiying Studio | 1880330
 - 东方冰之勇者记 | GAMEPULSE 游戏脉冲 | 1955830
+- 暗黑地牢 | Red Hook Studios | 262060
+- 街头霸王6 | CAPCOM | 1364780
+- 影子战术 | Mimimi Games | 418240
+- 海沙风云 | 红茶Games | 1250760
+- 师父 | Sloclap | 2138710
+- 鬼谷八荒 | 鬼谷工作室 | 1468810
+- 赛博朋克酒保行动 | Sukeban Games | 447530
 - 火山的女儿 | 养蛋人 Egg Hatcher | 1669980
 - 丝之歌 | Team Cherry | 1030300
 - 逃离鸭科夫 | Team Soda | 3167020
