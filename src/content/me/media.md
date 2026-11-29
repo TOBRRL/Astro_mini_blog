@@ -134,6 +134,7 @@ updated: "2026-11-29"
 - 渔帆暗涌 | Black Salt Games | 1562430
 
 ### 2024
+- 女神异闻录5 皇家版 | ATLUS | 1687950
 - 阴暗森林 | Acid Wizard Studio | 274520
 - 艾尔登法环 | FromSoftware | 1245620
 - 极乐迪斯科 | ZA/UM | 632470
@@ -143,7 +144,6 @@ updated: "2026-11-29"
 - 潜水员戴夫 | MINTROCKET | 1868140
 - 这是我的战争 | 11 bit studios | 282070
 - 逆转裁判123 精选集 | CAPCOM | 787480
-- 女神异闻录5 皇家版 | ATLUS | 1687950
 
 ### 2025
 - 米塔 | AIHASTO | 2527500
