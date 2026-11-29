@@ -23,6 +23,14 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
 <html lang="zh-CN">
   <Head title={title} description={description} image={image} />
   <body>
+    {
+      !isHomePage && (
+        <div class="folio-progress-track" aria-hidden="true">
+          <div class="folio-progress-bar" data-read-progress />
+        </div>
+      )
+    }
+
     {!isHomePage && <Header />}
     <div class="folio-shell">
       <slot />
@@ -45,51 +53,68 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
             />
           </svg>
           <span class="backtop-label">顶部</span>
+          <span class="backtop-progress" data-backtop-progress aria-hidden="true" />
         </button>
       )
     }
 
     <script is:inline>
       (function () {
-        function bindGlobalBackTop() {
-          var backBtn = document.querySelector("[data-backtop]");
-          var railBtn = document.querySelector("[data-rail-backtop]");
+        var rafPending = false;
 
+        function updateScrollState() {
+          rafPending = false;
+          var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+          var docHeight =
+            document.documentElement.scrollHeight - document.documentElement.clientHeight;
+          var ratio = docHeight > 40 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+          var pctStr = (ratio * 100).toFixed(1) + "%";
+
+          var topBar = document.querySelector("[data-read-progress]");
+          if (topBar) {
+            topBar.style.width = docHeight > 120 ? pctStr : "0%";
+          }
+
+          var btnBar = document.querySelector("[data-backtop-progress]");
+          if (btnBar) {
+            btnBar.style.width = pctStr;
+          }
+
+          var scrolled = scrollTop > 280;
+          var backBtn = document.querySelector("[data-backtop]");
+          if (backBtn) backBtn.classList.toggle("is-visible", scrolled);
+        }
+
+        function onScroll() {
+          if (!rafPending) {
+            rafPending = true;
+            window.requestAnimationFrame(updateScrollState);
+          }
+        }
+
+        function bindGlobalScrollControls() {
           function goTop() {
             window.scrollTo({ top: 0, behavior: "smooth" });
           }
 
-          if (backBtn && backBtn.dataset.bound !== "1") {
-            backBtn.dataset.bound = "1";
-            backBtn.addEventListener("click", goTop);
-          }
+          document
+            .querySelectorAll("[data-backtop], [data-scroll-top]")
+            .forEach(function (el) {
+              if (el.dataset.bound === "1") return;
+              el.dataset.bound = "1";
+              el.addEventListener("click", goTop);
+            });
 
-          if (railBtn && railBtn.dataset.bound !== "1") {
-            railBtn.dataset.bound = "1";
-            railBtn.addEventListener("click", goTop);
-          }
-
-          document.querySelectorAll("[data-scroll-top]").forEach(function (b) {
-            if (b.dataset.bound === "1") return;
-            b.dataset.bound = "1";
-            b.addEventListener("click", goTop);
-          });
-
-          function syncVisibility() {
-            var scrolled = window.scrollY > 280;
-            if (backBtn) backBtn.classList.toggle("is-visible", scrolled);
-            if (railBtn) railBtn.classList.toggle("is-visible", scrolled);
-          }
-
-          syncVisibility();
-          if (!window.__accireScrollTopBound) {
-            window.__accireScrollTopBound = true;
-            window.addEventListener("scroll", syncVisibility, { passive: true });
+          updateScrollState();
+          if (!window.__accireScrollListenerBound) {
+            window.__accireScrollListenerBound = true;
+            window.addEventListener("scroll", onScroll, { passive: true });
+            window.addEventListener("resize", onScroll, { passive: true });
           }
         }
 
-        bindGlobalBackTop();
-        document.addEventListener("astro:page-load", bindGlobalBackTop);
+        bindGlobalScrollControls();
+        document.addEventListener("astro:page-load", bindGlobalScrollControls);
       })();
     </script>
   </body>

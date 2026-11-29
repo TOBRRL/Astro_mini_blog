@@ -3,7 +3,7 @@ const pathname = Astro.url.pathname;
 const isHomeSection = pathname === "/blog" || pathname === "/blog/";
 const isNotesSection = pathname.startsWith("/blog/notes");
 const isTagsSection = pathname.startsWith("/blog/tags");
-const isNowSection = pathname.startsWith("/blog/now");
+const isMeSection = pathname.startsWith("/blog/me");
 ---
 
 <div class="folio-ruler" aria-hidden="true"></div>
@@ -19,7 +19,7 @@ const isNowSection = pathname.startsWith("/blog/now");
     <nav class="folio-nav" aria-label="博客导航">
       <a href="/blog/notes/" aria-current={isNotesSection ? "page" : undefined}>NOTES</a>
       <a href="/blog/tags/" aria-current={isTagsSection ? "page" : undefined}>TAGS</a>
-      <a href="/blog/now/" aria-current={isNowSection ? "page" : undefined}>NOW</a>
+      <a href="/blog/me/" aria-current={isMeSection ? "page" : undefined}>ME</a>
       <button
         type="button"
         class="folio-icon-btn"

@@ -1,0 +1,105 @@
+---
+import { getEntry, render } from "astro:content";
+import MeShell from "../../../components/MeShell.astro";
+import Layout from "../../../layouts/Layout.astro";
+import { formatFullDate } from "../../../lib/folio";
+
+const entry = await getEntry("me", "now");
+const rendered = entry ? await render(entry) : null;
+const updatedStr = entry?.data.updated ? formatFullDate(entry.data.updated) : null;
+---
+
+<Layout title="ME · ACCIRE" description={entry?.data.description ?? "近况与关于本站。"}>
+  <MeShell active="now">
+    <div class="me-now-wrap">
+      <header class="me-now-head">
+        <h1 class="me-now-title">{entry?.data.title ?? "目前阶段"}</h1>
+        {updatedStr && <span class="me-now-date">UPDATED {updatedStr}</span>}
+      </header>
+
+      {
+        rendered && (
+          <article class="folio-prose me-now-prose">
+            <rendered.Content />
+          </article>
+        )
+      }
+
+      <section id="colophon" class="me-colophon" aria-labelledby="colophon-heading">
+        <h2 id="colophon-heading" class="me-colophon-title">版记</h2>
+        <p>
+          本站是 <strong>ACCIRE · Personal OS</strong> 的个人生活与知识记录模块，仅用于留存日常训练总结、工具备忘、学厨步骤与零散清单。
+        </p>
+        <p>
+          视觉采用底片接触印相（Contact Sheet）版式与日夜双模式；所有文稿与归档条目以本地纯文本 Markdown 长期保存，通过 Astro 静态构建发布，无第三方统计与追踪脚本。
+        </p>
+      </section>
+    </div>
+  </MeShell>
+</Layout>
+
+<style>
+  .me-now-wrap {
+    max-width: 660px;
+  }
+
+  .me-now-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .me-now-title {
+    margin: 0;
+    font-family: var(--folio-serif);
+    font-size: 1.65rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--folio-ink);
+  }
+
+  .me-now-date {
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+  }
+
+  .me-colophon {
+    margin-top: 48px;
+    padding-top: 22px;
+    border-top: 1px solid var(--folio-rule);
+  }
+
+  .me-colophon-title {
+    margin: 0 0 10px;
+    font-family: var(--folio-sans);
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--folio-bronze);
+  }
+
+  .me-colophon p {
+    margin: 0 0 10px;
+    font-family: var(--folio-sans);
+    font-size: 0.88rem;
+    line-height: 1.75;
+    color: var(--folio-muted);
+  }
+
+  .me-colophon p strong {
+    color: var(--folio-ink);
+    font-weight: 600;
+  }
+
+  @media (max-width: 640px) {
+    .me-now-title {
+      font-size: 1.42rem;
+    }
+  }
+</style>

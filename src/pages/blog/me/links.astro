@@ -1,0 +1,24 @@
+---
+import { getEntry } from "astro:content";
+import MeCatalog from "../../../components/MeCatalog.astro";
+import MeShell from "../../../components/MeShell.astro";
+import Layout from "../../../layouts/Layout.astro";
+import { parseBookmarksMarkdown } from "../../../lib/folio";
+
+const entry = await getEntry("me", "links");
+const groups = parseBookmarksMarkdown(entry?.body ?? "");
+---
+
+<Layout
+  title="书签 · ME · ACCIRE"
+  description={entry?.data.description ?? "常用参考站点、工具与资料书签。"}
+>
+  <MeShell active="links">
+    <MeCatalog
+      title={entry?.data.title ?? "私人书签"}
+      searchPlaceholder="筛选站点名称、域名或用途…"
+      kind="links"
+      bookmarkGroups={groups}
+    />
+  </MeShell>
+</Layout>

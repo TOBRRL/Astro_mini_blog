@@ -32,11 +32,14 @@ const notes = defineCollection({
   }),
 });
 
-const now = defineCollection({
-  loader: glob({ base: "./src/content/now", pattern: "index.{md,mdx}" }),
+const me = defineCollection({
+  loader: glob({ base: "./src/content/me", pattern: "*.{md,mdx}" }),
   schema: z.object({
+    title: z.string().optional(),
+    subtitle: z.string().optional(),
+    description: z.string().optional(),
     updated: z.coerce.date().optional(),
   }),
 });
 
-export const collections = { blog, notes, now };
+export const collections = { blog, notes, me };

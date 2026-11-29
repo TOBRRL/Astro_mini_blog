@@ -12,8 +12,10 @@
     "astro": "astro",
     "format": "prettier . --write",
     "sync:aosbody": "node scripts/sync-aosbody.mjs",
-    "predev": "node scripts/sync-aosbody.mjs",
-    "prebuild": "node scripts/sync-aosbody.mjs"
+    "sync:covers": "node scripts/sync-media-covers.mjs",
+    "sync:goods": "node scripts/sync-goods-images.mjs",
+    "predev": "node scripts/sync-aosbody.mjs && node scripts/sync-media-covers.mjs && node scripts/sync-goods-images.mjs",
+    "prebuild": "node scripts/sync-aosbody.mjs && node scripts/sync-media-covers.mjs && node scripts/sync-goods-images.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^5.0.3",

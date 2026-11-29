@@ -1,0 +1,846 @@
+---
+import type { ParsedMediaArchive } from "../lib/folio";
+
+interface Props {
+  title: string;
+  archive: ParsedMediaArchive;
+}
+
+const { title, archive } = Astro.props;
+const { overviewGroups, overviewTotal, categories } = archive;
+---
+
+<section class="me-media" data-me-media>
+  <header class="me-cat-header">
+    <div class="me-cat-top">
+      <h1 class="me-cat-title">{title}</h1>
+      <span class="me-cat-total" data-media-summary>
+        正在进行 · {overviewTotal} 项
+      </span>
+    </div>
+
+    <div class="me-cat-toolbar">
+      <div class="me-cat-filters" role="tablist" aria-label="摄入视图切换">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          class="me-filter-btn is-active"
+          data-media-tab="__overview__"
+          data-tab-unit="项"
+          data-tab-prefix="正在进行 · "
+        >
+          <span>总览</span>
+          <span class="btn-cnt">{String(overviewTotal).padStart(2, "0")}</span>
+        </button>
+
+        {
+          categories.map((cat) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="me-filter-btn"
+              data-media-tab={cat.category}
+              data-tab-unit={cat.unit}
+              data-tab-prefix="历年归档 · 共 "
+            >
+              <span>{cat.category}</span>
+              <span class="btn-cnt">{String(cat.total).padStart(2, "0")}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="me-cat-search" data-media-search-wrap hidden>
+        <input
+          type="text"
+          class="me-search-input"
+          data-media-search
+          placeholder="筛选名称、年份或作者…"
+          autocomplete="off"
+          spellcheck="false"
+          aria-label="筛选名称、年份或作者"
+        />
+      </div>
+    </div>
+  </header>
+
+  {/* Panel 0: 总览（正在看 / 正在读 / 正在听 / 正在玩） */}
+  <div class="me-media-panel" data-media-panel="__overview__">
+    {
+      overviewGroups.map((group) => (
+        <div class="me-group-block" data-ov-group={group.category}>
+          <div class="me-group-head">
+            <h2 class="me-group-title">{group.category}</h2>
+            <span class="me-group-cnt" data-group-cnt>
+              {group.items.length}
+            </span>
+          </div>
+
+          <ul class="me-ledger-list">
+            {group.items.map((it) => {
+              const hay = `${group.category} ${it.title} ${it.sub} ${it.meta} ${it.note}`.toLowerCase();
+              return (
+                <li class="me-ledger-item" data-search-hay={hay}>
+                  <div class="me-ledger-static">
+                    <div class="me-row-main">
+                      <span class="me-row-title">{it.title}</span>
+                      {it.sub && <span class="me-row-sub">{it.sub}</span>}
+                      {it.note && <span class="me-row-note">{it.note}</span>}
+                    </div>
+                    {it.meta && <span class="me-row-meta">{it.meta}</span>}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      ))
+    }
+
+    {
+      overviewGroups.length === 0 && (
+        <p class="me-cat-empty">目前暂无正在进行中的记录。</p>
+      )
+    }
+  </div>
+
+  {/* Panels 1..N: 电影 / 书籍 / 音乐 / 游戏（按年份归档封面墙） */}
+  {
+    categories.map((cat) => (
+      <div class="me-media-panel" data-media-panel={cat.category} hidden>
+        {cat.years.map((yrGroup) => (
+          <section class="media-year-block" data-year-block={yrGroup.year}>
+            <header class="media-year-head">
+              <h2 class="media-year-num">{yrGroup.year}</h2>
+              <span
+                class="media-year-cnt"
+                data-year-cnt
+                data-unit={cat.unit}
+              >
+                {yrGroup.items.length} {cat.unit}
+              </span>
+            </header>
+
+            <div class="media-cover-grid" data-aspect={cat.aspect}>
+              {yrGroup.items.map((item) => {
+                const hay = `${yrGroup.year} ${item.title} ${item.creator} ${item.note}`.toLowerCase();
+                return (
+                  <article
+                    class="media-cover-card"
+                    tabindex="0"
+                    data-search-hay={hay}
+                    data-pop-title={item.title}
+                    data-pop-creator={item.creator}
+                    data-pop-note={item.note}
+                  >
+                    <div class="cover-box">
+                      <div class="cover-fallback" aria-hidden={Boolean(item.cover)}>
+                        <span class="cf-stamp">{cat.stamp}</span>
+                        <span class="cf-title">{item.title}</span>
+                      </div>
+
+                      {item.cover && (
+                        <img
+                          class="cover-img"
+                          src={item.cover}
+                          alt={item.title}
+                          loading="lazy"
+                          decoding="async"
+                          referrerpolicy="no-referrer"
+                          onerror="this.style.display='none'"
+                        />
+                      )}
+                    </div>
+
+                    <h3 class="cover-title">{item.title}</h3>
+                  </article>
+                );
+              })}
+            </div>
+          </section>
+        ))}
+
+        {cat.years.length === 0 && (
+          <p class="me-cat-empty">该分类下暂未录入作品。</p>
+        )}
+      </div>
+    ))
+  }
+
+  <p class="me-cat-empty" data-media-empty hidden>
+    未找到匹配的作品记录。
+  </p>
+
+  {/* Floating Hover / Tap Detail Popover for 8-Column Stamp Wall */}
+  <div class="media-stamp-popover" data-stamp-popover hidden role="tooltip">
+    <div class="pop-title" data-pop-el="title"></div>
+    <div class="pop-creator" data-pop-el="creator"></div>
+    <div class="pop-note" data-pop-el="note"></div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    try {
+      var root = document.querySelector("[data-me-media]");
+      if (!root) return;
+      var urlTab = new URLSearchParams(window.location.search).get("tab");
+      if (!urlTab) return;
+      var panels = root.querySelectorAll("[data-media-panel]");
+      var tabs = root.querySelectorAll("[data-media-tab]");
+      var matched = false;
+      panels.forEach(function (p) {
+        if (p.getAttribute("data-media-panel") === urlTab) matched = true;
+      });
+      if (!matched) return;
+      panels.forEach(function (p) {
+        p.hidden = p.getAttribute("data-media-panel") !== urlTab;
+      });
+      tabs.forEach(function (t) {
+        var isAct = t.getAttribute("data-media-tab") === urlTab;
+        t.classList.toggle("is-active", isAct);
+        t.setAttribute("aria-selected", isAct ? "true" : "false");
+      });
+      var sw = root.querySelector("[data-media-search-wrap]");
+      if (sw) sw.hidden = urlTab === "__overview__";
+    } catch (e) {}
+  })();
+</script>
+
+<script>
+  const setupMeMedia = () => {
+    const root = document.querySelector<HTMLElement>("[data-me-media]");
+    if (!root || root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-media-tab]"));
+    const panels = Array.from(root.querySelectorAll<HTMLElement>("[data-media-panel]"));
+    const searchWrap = root.querySelector<HTMLElement>("[data-media-search-wrap]");
+    const searchInput = root.querySelector<HTMLInputElement>("[data-media-search]");
+    const summaryEl = root.querySelector<HTMLElement>("[data-media-summary]");
+    const emptyEl = root.querySelector<HTMLElement>("[data-media-empty]");
+
+    let activeTab =
+      tabs.find((t) => t.classList.contains("is-active"))?.dataset.mediaTab ||
+      "__overview__";
+
+    const updateView = () => {
+      const isOverview = activeTab === "__overview__";
+      if (searchWrap) searchWrap.hidden = isOverview;
+      if (isOverview && searchInput && searchInput.value) {
+        searchInput.value = "";
+      }
+      const q = isOverview ? "" : (searchInput?.value || "").trim().toLowerCase();
+      const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+      const activeBtn = tabs.find((t) => t.dataset.mediaTab === activeTab);
+      const unit = activeBtn?.dataset.tabUnit || "项";
+      const prefix = activeBtn?.dataset.tabPrefix || "共 ";
+
+      let visibleTotal = 0;
+      let activePanelHasBaseItems = false;
+
+      panels.forEach((panel) => {
+        const panelKey = panel.dataset.mediaPanel || "";
+        const isCurrentPanel = panelKey === activeTab;
+        panel.hidden = !isCurrentPanel;
+        if (!isCurrentPanel) return;
+
+        if (panelKey === "__overview__") {
+          const groups = Array.from(panel.querySelectorAll<HTMLElement>("[data-ov-group]"));
+          groups.forEach((g) => {
+            const rows = Array.from(g.querySelectorAll<HTMLElement>(".me-ledger-item"));
+            if (rows.length > 0) activePanelHasBaseItems = true;
+            let gv = 0;
+            rows.forEach((li) => {
+              const hay = li.dataset.searchHay || "";
+              const ok = terms.every((t) => hay.includes(t));
+              li.hidden = !ok;
+              if (ok) {
+                gv++;
+                visibleTotal++;
+              }
+            });
+            g.hidden = gv === 0;
+            const cnt = g.querySelector<HTMLElement>("[data-group-cnt]");
+            if (cnt) cnt.textContent = String(gv);
+          });
+        } else {
+          const yrBlocks = Array.from(panel.querySelectorAll<HTMLElement>("[data-year-block]"));
+          yrBlocks.forEach((yb) => {
+            const cards = Array.from(yb.querySelectorAll<HTMLElement>(".media-cover-card"));
+            if (cards.length > 0) activePanelHasBaseItems = true;
+            let yv = 0;
+            cards.forEach((card) => {
+              const hay = card.dataset.searchHay || "";
+              const ok = terms.every((t) => hay.includes(t));
+              card.hidden = !ok;
+              if (ok) {
+                yv++;
+                visibleTotal++;
+              }
+            });
+            yb.hidden = yv === 0;
+            const cnt = yb.querySelector<HTMLElement>("[data-year-cnt]");
+            if (cnt) {
+              const u = cnt.dataset.unit || unit;
+              cnt.textContent = `${yv} ${u}`;
+            }
+          });
+        }
+      });
+
+      if (summaryEl) {
+        summaryEl.textContent = `${prefix}${visibleTotal} ${unit}`;
+      }
+      if (emptyEl) {
+        emptyEl.hidden = !activePanelHasBaseItems || visibleTotal > 0;
+      }
+    };
+
+    tabs.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        hidePopover();
+        activeTab = btn.dataset.mediaTab || "__overview__";
+        tabs.forEach((b) => {
+          const isAct = b === btn;
+          b.classList.toggle("is-active", isAct);
+          b.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
+        if (window.history && window.history.replaceState) {
+          const nextUrl =
+            activeTab === "__overview__"
+              ? window.location.pathname
+              : `${window.location.pathname}?tab=${encodeURIComponent(activeTab)}`;
+          window.history.replaceState({}, "", nextUrl);
+        }
+        updateView();
+      });
+    });
+
+    // Smart viewport-clamped popover for 8-column stamp covers (hover on PC, tap on Mobile)
+    const popover = root.querySelector<HTMLElement>("[data-stamp-popover]");
+    const popTitle = root.querySelector<HTMLElement>('[data-pop-el="title"]');
+    const popCreator = root.querySelector<HTMLElement>('[data-pop-el="creator"]');
+    const popNote = root.querySelector<HTMLElement>('[data-pop-el="note"]');
+    let activeCard: HTMLElement | null = null;
+
+    function hidePopover() {
+      if (!popover) return;
+      popover.hidden = true;
+      activeCard = null;
+    }
+
+    function showPopover(card: HTMLElement) {
+      if (!popover || !popTitle || !popCreator || !popNote) return;
+      const t = card.dataset.popTitle || "";
+      const c = card.dataset.popCreator || "";
+      const n = card.dataset.popNote || "";
+      if (!t && !c && !n) return;
+
+      popTitle.textContent = t;
+      popCreator.textContent = c;
+      popCreator.hidden = !c;
+      popNote.textContent = n;
+      popNote.hidden = !n;
+
+      popover.hidden = false;
+      activeCard = card;
+
+      const rect = card.getBoundingClientRect();
+      const popRect = popover.getBoundingClientRect();
+      const margin = 12;
+
+      let left = rect.left + rect.width / 2 - popRect.width / 2;
+      left = Math.max(margin, Math.min(window.innerWidth - popRect.width - margin, left));
+
+      let top = rect.top - popRect.height - 8;
+      if (top < margin) {
+        top = rect.bottom + 8;
+      }
+
+      popover.style.left = `${Math.round(left)}px`;
+      popover.style.top = `${Math.round(top)}px`;
+    }
+
+    const cards = Array.from(root.querySelectorAll<HTMLElement>(".media-cover-card"));
+    const canHover = window.matchMedia("(hover: hover)").matches;
+
+    cards.forEach((card) => {
+      if (canHover) {
+        card.addEventListener("mouseenter", () => showPopover(card));
+        card.addEventListener("mouseleave", () => hidePopover());
+      }
+      card.addEventListener("focusin", () => showPopover(card));
+      card.addEventListener("focusout", () => hidePopover());
+      card.addEventListener("click", (e) => {
+        if (!canHover) {
+          e.stopPropagation();
+          if (activeCard === card && popover && !popover.hidden) {
+            hidePopover();
+          } else {
+            showPopover(card);
+          }
+        }
+      });
+    });
+
+    document.addEventListener("click", () => {
+      if (!canHover) hidePopover();
+    });
+    window.addEventListener("scroll", hidePopover, { passive: true });
+
+    searchInput?.addEventListener("input", () => {
+      hidePopover();
+      updateView();
+    });
+    updateView();
+  };
+
+  setupMeMedia();
+  document.addEventListener("astro:page-load", setupMeMedia);
+</script>
+
+<style>
+  .me-media {
+    max-width: 780px;
+  }
+
+  .me-cat-header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .me-cat-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .me-cat-title {
+    margin: 0;
+    font-family: var(--folio-serif);
+    font-size: 1.65rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--folio-ink);
+  }
+
+  .me-cat-total {
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+  }
+
+  .me-cat-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+  }
+
+  .me-cat-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .me-filter-btn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--folio-rule);
+    background: transparent;
+    font-family: var(--folio-sans);
+    font-size: 0.8rem;
+    color: var(--folio-muted);
+    cursor: pointer;
+    transition:
+      border-color 0.16s ease,
+      color 0.16s ease,
+      background-color 0.16s ease;
+  }
+
+  @media (hover: hover) {
+    .me-filter-btn:hover {
+      border-color: var(--folio-bronze);
+      color: var(--folio-ink);
+    }
+  }
+
+  .me-filter-btn.is-active {
+    border-color: var(--folio-bronze);
+    background-color: var(--folio-quote-bg);
+    color: var(--folio-ink);
+    font-weight: 600;
+  }
+
+  .me-filter-btn .btn-cnt {
+    font-family: var(--folio-mono);
+    font-size: 0.72rem;
+    color: var(--folio-muted);
+  }
+
+  .me-filter-btn.is-active .btn-cnt {
+    color: var(--folio-bronze);
+  }
+
+  .me-cat-search {
+    min-width: 180px;
+    flex: 0 1 210px;
+  }
+
+  .me-search-input {
+    width: 100%;
+    padding: 4px 2px;
+    border: 0;
+    border-bottom: 1px solid var(--folio-rule);
+    background: transparent;
+    font-family: var(--folio-sans);
+    font-size: 0.82rem;
+    color: var(--folio-ink);
+    outline: none;
+    transition: border-color 0.16s ease;
+  }
+
+  .me-search-input::placeholder {
+    color: var(--folio-muted);
+    opacity: 0.75;
+  }
+
+  .me-search-input:focus {
+    border-bottom-color: var(--folio-bronze);
+  }
+
+  .me-media-panel[hidden],
+  .me-cat-search[hidden],
+  .me-group-block[hidden],
+  .me-ledger-item[hidden],
+  .media-year-block[hidden],
+  .media-cover-card[hidden],
+  .me-cat-empty[hidden] {
+    display: none !important;
+  }
+
+  /* ---- 总览：清爽在看/在听列表 ---- */
+  .me-group-block {
+    margin-top: 26px;
+  }
+
+  .me-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .me-group-title {
+    margin: 0;
+    font-family: var(--folio-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--folio-bronze);
+  }
+
+  .me-group-cnt {
+    font-family: var(--folio-mono);
+    font-size: 0.76rem;
+    color: var(--folio-muted);
+  }
+
+  .me-ledger-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .me-ledger-item {
+    border-bottom: 1px solid var(--folio-rule-soft);
+  }
+
+  .me-ledger-static {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 4px;
+    color: var(--folio-ink);
+  }
+
+  .me-row-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-width: 0;
+  }
+
+  .me-row-title {
+    font-family: var(--folio-serif);
+    font-size: 1.02rem;
+    font-weight: 560;
+    color: var(--folio-ink);
+  }
+
+  .me-row-sub {
+    font-family: var(--folio-sans);
+    font-size: 0.8rem;
+    color: var(--folio-muted);
+  }
+
+  .me-row-sub::before {
+    content: "· ";
+  }
+
+  .me-row-note {
+    font-family: var(--folio-sans);
+    font-size: 0.82rem;
+    color: var(--folio-muted);
+  }
+
+  .me-row-note::before {
+    content: "— ";
+    color: var(--folio-faint);
+  }
+
+  .me-row-meta {
+    flex-shrink: 0;
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-bronze);
+    white-space: nowrap;
+  }
+
+  /* ---- 历年分类 8 列微缩邮票封面墙（Option C：~84px 宽 + 极简一行片名 + 悬停详情气泡） ---- */
+  .media-year-block {
+    margin-top: 26px;
+  }
+
+  .media-year-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .media-year-num {
+    margin: 0;
+    font-family: var(--folio-mono);
+    font-size: 0.98rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    color: var(--folio-ink);
+  }
+
+  .media-year-cnt {
+    font-family: var(--folio-mono);
+    font-size: 0.76rem;
+    color: var(--folio-muted);
+  }
+
+  .media-cover-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 16px 12px;
+  }
+
+  .media-cover-card {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    outline: none;
+    cursor: default;
+  }
+
+  .cover-box {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 2 / 3;
+    border: 1px solid var(--folio-rule);
+    background-color: var(--folio-quote-bg);
+    overflow: hidden;
+    transition: border-color 0.18s ease;
+  }
+
+  .media-cover-grid[data-aspect="book"] .cover-box {
+    aspect-ratio: 5 / 7;
+  }
+
+  .media-cover-grid[data-aspect="square"] .cover-box {
+    aspect-ratio: 1 / 1;
+  }
+
+  .media-cover-grid[data-aspect="game"] .cover-box {
+    aspect-ratio: 3 / 4;
+  }
+
+  @media (hover: hover) {
+    .media-cover-card:hover .cover-box,
+    .media-cover-card:focus-visible .cover-box {
+      border-color: var(--folio-bronze);
+    }
+    .media-cover-card:hover .cover-img {
+      transform: scale(1.03);
+    }
+    .media-cover-card:hover .cover-title {
+      color: var(--folio-bronze);
+    }
+  }
+
+  .cover-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 7px 6px;
+    text-align: left;
+  }
+
+  .cover-fallback::before {
+    content: "";
+    position: absolute;
+    inset: 3px;
+    border: 1px solid var(--folio-rule-soft);
+    pointer-events: none;
+  }
+
+  .cf-stamp {
+    font-family: var(--folio-mono);
+    font-size: 0.52rem;
+    letter-spacing: 0.08em;
+    color: var(--folio-bronze);
+  }
+
+  .cf-title {
+    font-family: var(--folio-serif);
+    font-size: 0.72rem;
+    font-weight: 600;
+    line-height: 1.32;
+    color: var(--folio-ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .cover-img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.24s ease;
+  }
+
+  .cover-title {
+    margin: 0;
+    font-family: var(--folio-serif);
+    font-size: 0.76rem;
+    font-weight: 560;
+    line-height: 1.35;
+    color: var(--folio-ink);
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.16s ease;
+  }
+
+  .media-stamp-popover[hidden],
+  .pop-creator[hidden],
+  .pop-note[hidden] {
+    display: none !important;
+  }
+
+  .media-stamp-popover {
+    position: fixed;
+    z-index: 50;
+    max-width: 220px;
+    padding: 9px 12px;
+    border: 1px solid var(--folio-bronze);
+    background-color: var(--folio-bg);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+    pointer-events: none;
+  }
+
+  .pop-title {
+    font-family: var(--folio-serif);
+    font-size: 0.86rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--folio-ink);
+  }
+
+  .pop-creator {
+    margin-top: 2px;
+    font-family: var(--folio-sans);
+    font-size: 0.74rem;
+    color: var(--folio-bronze);
+  }
+
+  .pop-note {
+    margin-top: 5px;
+    padding-top: 5px;
+    border-top: 1px solid var(--folio-rule-soft);
+    font-family: var(--folio-sans);
+    font-size: 0.75rem;
+    line-height: 1.48;
+    color: var(--folio-muted);
+  }
+
+  .me-cat-empty {
+    padding: 36px 0;
+    font-family: var(--folio-sans);
+    font-size: 0.9rem;
+    color: var(--folio-muted);
+  }
+
+  @media (max-width: 960px) {
+    .media-cover-grid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .me-cat-title {
+      font-size: 1.42rem;
+    }
+
+    .me-cat-search {
+      flex: 1 1 100%;
+    }
+
+    .me-ledger-static {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 11px 2px;
+    }
+
+    .me-row-note::before {
+      content: "";
+    }
+
+    .media-cover-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px 10px;
+    }
+
+    .cover-title {
+      font-size: 0.74rem;
+    }
+  }
+</style>

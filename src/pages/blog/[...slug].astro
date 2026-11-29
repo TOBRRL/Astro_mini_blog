@@ -5,68 +5,101 @@ import Layout from "../../layouts/Layout.astro";
 import {
   buildEpisodeMap,
   buildFrameNumberMap,
+  estimateReadingStats,
   formatFullDate,
   getPublishedPosts,
   parseIngredientLine,
 } from "../../lib/folio";
+
+interface TopicDrawerItem {
+  id: string;
+  title: string;
+  code: string;
+  date: string;
+  subMeta: string;
+  isCurrent: boolean;
+  href: string;
+}
+
+interface TopicDrawer {
+  tag: string;
+  isRecipeTag: boolean;
+  total: number;
+  items: TopicDrawerItem[];
+}
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
   const frameMap = buildFrameNumberMap(posts);
   const epMap = buildEpisodeMap(posts);
 
-  return posts.map((post, index) => {
-    const newerPost = index > 0 ? posts[index - 1] : null;
-    const olderPost = index < posts.length - 1 ? posts[index + 1] : null;
+  return posts.map((post) => {
     const getCode = (p: CollectionEntry<"blog">) =>
-      p.data.tags.includes("酱料女皇")
+      (p.data.tags ?? []).includes("酱料女皇")
         ? (epMap.get(p.id) ?? "EP.01")
         : (frameMap.get(p.id) ?? "#01");
+
+    const postTags = post.data.tags ?? [];
+    const topicDrawers: TopicDrawer[] = postTags.map((tag) => {
+      const tagPosts = posts.filter((p) => (p.data.tags ?? []).includes(tag));
+      const total = tagPosts.length;
+      const curIdx = tagPosts.findIndex((p) => p.id === post.id);
+      let start = 0;
+      let end = total;
+      if (total > 5 && curIdx !== -1) {
+        start = Math.max(0, curIdx - 2);
+        end = start + 5;
+        if (end > total) {
+          end = total;
+          start = Math.max(0, end - 5);
+        }
+      }
+      const windowed = tagPosts.slice(start, end);
+      const isRecipeTag = tag === "酱料女皇";
+
+      return {
+        tag,
+        isRecipeTag,
+        total,
+        items: windowed.map((item) => {
+          const itemPrimary = item.data.tags?.[0] ?? "";
+          const href =
+            tag === itemPrimary
+              ? `/blog/${item.id}/`
+              : `/blog/${item.id}/?from=${encodeURIComponent(tag)}`;
+          const itemIsRecipe = (item.data.tags ?? []).includes("酱料女皇");
+          const subMeta = itemIsRecipe && item.data.cookTime ? item.data.cookTime : "";
+          return {
+            id: item.id,
+            title: item.data.title,
+            code: getCode(item),
+            date: formatFullDate(item.data.date),
+            subMeta,
+            isCurrent: item.id === post.id,
+            href,
+          };
+        }),
+      };
+    });
 
     return {
       params: { slug: post.id },
       props: {
         post,
         frameNo: getCode(post),
-        prevItem: newerPost
-          ? {
-              id: newerPost.id,
-              title: newerPost.data.title,
-              code: getCode(newerPost),
-              date: formatFullDate(newerPost.data.date),
-              tag: newerPost.data.tags[0] ?? "",
-            }
-          : null,
-        nextItem: olderPost
-          ? {
-              id: olderPost.id,
-              title: olderPost.data.title,
-              code: getCode(olderPost),
-              date: formatFullDate(olderPost.data.date),
-              tag: olderPost.data.tags[0] ?? "",
-            }
-          : null,
+        topicDrawers,
       },
     };
   });
 }
 
-interface AdjacentItem {
-  id: string;
-  title: string;
-  code: string;
-  date: string;
-  tag: string;
-}
-
 interface Props {
   post: CollectionEntry<"blog">;
   frameNo: string;
-  prevItem: AdjacentItem | null;
-  nextItem: AdjacentItem | null;
+  topicDrawers: TopicDrawer[];
 }
 
-const { post, frameNo, prevItem, nextItem } = Astro.props;
+const { post, frameNo, topicDrawers } = Astro.props;
 const { Content, headings } = await render(post);
 
 const tags = post.data.tags ?? [];
@@ -74,6 +107,8 @@ const isRecipe = tags.includes("酱料女皇");
 const fullDate = formatFullDate(post.data.date);
 const updatedDate = post.data.updated ? formatFullDate(post.data.updated) : null;
 const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const stats = estimateReadingStats(post.body ?? "");
+const foldableCount = headings.filter((h) => h.text.trim().startsWith("+")).length;
 
 const parsedIngredients = (post.data.ingredients ?? []).map(parseIngredientLine);
 const parsedSauce = (post.data.sauce ?? []).map(parseIngredientLine);
@@ -113,6 +148,8 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
         <span class="mob-frame">{frameNo}</span>
         <span aria-hidden="true">·</span>
         <time datetime={post.data.date.toISOString()}>{fullDate}</time>
+        <span aria-hidden="true">·</span>
+        <span>{stats.words} 字</span>
         {tags.map((tag: string) => (
           <>
             <span aria-hidden="true">·</span>
@@ -132,6 +169,9 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
           <time class="meta-date" datetime={post.data.date.toISOString()}>
             {fullDate}
           </time>
+          <span class="meta-stats">
+            {stats.words} 字 · 约 {stats.minutes} 分钟
+          </span>
           {
             tags.length > 0 && (
               <div class="meta-tags">
@@ -193,16 +233,6 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
             )
           )
         }
-
-        <button
-          type="button"
-          class="folio-rail-backtop"
-          data-rail-backtop
-          aria-label="回到顶部"
-        >
-          <span aria-hidden="true">↑</span>
-          <span>回到顶部</span>
-        </button>
       </div>
     </aside>
 
@@ -211,6 +241,18 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
       <div class="folio-article-measure">
         <header class="folio-article-head">
           <h1 class="folio-article-title">{post.data.title}</h1>
+          {
+            !isRecipe && foldableCount >= 2 && (
+              <button
+                type="button"
+                class="folio-fold-all-btn"
+                data-fold-all
+                data-state="open"
+              >
+                [ 折叠全部 ]
+              </button>
+            )
+          }
         </header>
 
         {/* Recipe Quick Spec Bar */}
@@ -280,52 +322,159 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
             初刊于 {fullDate}
             {updatedDate && updatedDate !== fullDate ? `   ·   最后修订于 ${updatedDate}` : ""}
           </span>
-          <span class="reg-plus" aria-hidden="true">+</span>
         </div>
 
-        {/* Two-Column Prev / Next Navigation */}
+        {/* Path-Aware Same-Tag Topic Micro-Directory (方案 B) */}
         {
-          (prevItem || nextItem) && (
-            <nav class="folio-prevnext" aria-label="上下篇文章">
-              {prevItem ? (
-                <a class="folio-pn-card is-prev" href={`/blog/${prevItem.id}/`}>
-                  <span class="folio-pn-dir">← 上一篇 · {prevItem.code}</span>
-                  <span class="folio-pn-title">{prevItem.title}</span>
-                  <span class="folio-pn-meta">
-                    {prevItem.date}
-                    {prevItem.tag ? ` · ${prevItem.tag}` : ""}
-                  </span>
-                </a>
-              ) : (
-                <div aria-hidden="true" />
-              )}
+          topicDrawers.length > 0 && (
+            <div
+              class="folio-topic-drawer-wrap"
+              data-topic-wrap
+              data-primary-tag={tags[0] ?? ""}
+            >
+              {topicDrawers.map((drawer, idx) => (
+                <nav
+                  class="folio-topic-drawer"
+                  data-topic-drawer={drawer.tag}
+                  hidden={idx > 0}
+                  aria-label={`同属 #${drawer.tag} 的归档目录`}
+                >
+                  <div class="topic-drawer-head">
+                    <div class="topic-drawer-title-group">
+                      <span class="topic-drawer-prefix">同属</span>
+                      {topicDrawers.length === 1 ? (
+                        <a
+                          class="topic-tag-single"
+                          href={`/blog/tags/${encodeURIComponent(drawer.tag)}/`}
+                        >
+                          #{drawer.tag}
+                        </a>
+                      ) : (
+                        <div class="topic-tag-tabs" role="tablist" aria-label="切换归档标签">
+                          {topicDrawers.map((d) => (
+                            <button
+                              type="button"
+                              role="tab"
+                              aria-selected={d.tag === drawer.tag ? "true" : "false"}
+                              class:list={[
+                                "topic-tag-tab",
+                                { "is-active": d.tag === drawer.tag },
+                              ]}
+                              data-switch-drawer={d.tag}
+                            >
+                              #{d.tag}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <span class="topic-drawer-count">
+                        ·{" "}
+                        {drawer.total > 5
+                          ? `相邻 5 / 共 ${drawer.total}`
+                          : `共 ${drawer.total}`}{" "}
+                        {drawer.isRecipeTag ? "期" : "篇"}
+                      </span>
+                    </div>
 
-              {nextItem ? (
-                <a class="folio-pn-card is-next" href={`/blog/${nextItem.id}/`}>
-                  <span class="folio-pn-dir">{nextItem.code} · 下一篇 →</span>
-                  <span class="folio-pn-title">{nextItem.title}</span>
-                  <span class="folio-pn-meta">
-                    {nextItem.tag ? `${nextItem.tag} · ` : ""}
-                    {nextItem.date}
-                  </span>
-                </a>
-              ) : (
-                <div aria-hidden="true" />
-              )}
-            </nav>
+                    <a
+                      class="topic-drawer-more"
+                      href={`/blog/tags/${encodeURIComponent(drawer.tag)}/`}
+                    >
+                      查看全部 →
+                    </a>
+                  </div>
+
+                  <div class="topic-drawer-list">
+                    {drawer.items.map((item) =>
+                      item.isCurrent ? (
+                        <div class="topic-drawer-row is-current" aria-current="page">
+                          <span class="td-dot" aria-hidden="true">
+                            ●
+                          </span>
+                          <span class="td-code">{item.code}</span>
+                          <span class="td-title">{item.title}</span>
+                          <span class="td-right">
+                            <span class="td-cur-badge">当前</span>
+                            <span class="td-date">{item.date}</span>
+                          </span>
+                        </div>
+                      ) : (
+                        <a class="topic-drawer-row" href={item.href}>
+                          <span class="td-dot" aria-hidden="true" />
+                          <span class="td-code">{item.code}</span>
+                          <span class="td-title">
+                            {item.title}
+                            {item.subMeta && <span class="td-sub">· {item.subMeta}</span>}
+                          </span>
+                          <span class="td-right">
+                            <span class="td-date">{item.date}</span>
+                            <span class="td-arrow" aria-hidden="true">
+                              →
+                            </span>
+                          </span>
+                        </a>
+                      ),
+                    )}
+                  </div>
+
+                  {drawer.total === 1 && (
+                    <div class="topic-drawer-solo">
+                      <span>
+                        #{drawer.tag} 下暂只收录此{drawer.isRecipeTag ? "期" : "篇"}
+                      </span>
+                      <a href="/blog/">返回文章归档 →</a>
+                    </div>
+                  )}
+                </nav>
+              ))}
+            </div>
           )
         }
 
-        {/* Quiet Page Footer with Back-to-Top & Colophon Link */}
+        {/* Synchronous pre-paint path awareness (?from=<tag>) + zero-reload tab switching */}
+        <script is:inline>
+          (function () {
+            try {
+              var wrap = document.querySelector("[data-topic-wrap]");
+              if (!wrap) return;
+              var primaryTag = wrap.getAttribute("data-primary-tag") || "";
+              var drawers = wrap.querySelectorAll("[data-topic-drawer]");
+
+              function activateDrawer(tag, updateUrl) {
+                var exists = false;
+                drawers.forEach(function (el) {
+                  if (el.getAttribute("data-topic-drawer") === tag) exists = true;
+                });
+                if (!exists) return;
+                drawers.forEach(function (el) {
+                  el.hidden = el.getAttribute("data-topic-drawer") !== tag;
+                });
+                if (updateUrl && window.history && window.history.replaceState) {
+                  var nextUrl =
+                    !tag || tag === primaryTag
+                      ? window.location.pathname
+                      : window.location.pathname + "?from=" + encodeURIComponent(tag);
+                  window.history.replaceState({}, "", nextUrl);
+                }
+              }
+
+              var fromParam = new URLSearchParams(window.location.search).get("from");
+              if (fromParam) activateDrawer(fromParam, false);
+
+              wrap.querySelectorAll("[data-switch-drawer]").forEach(function (btn) {
+                btn.addEventListener("click", function () {
+                  var targetTag = btn.getAttribute("data-switch-drawer");
+                  if (targetTag) activateDrawer(targetTag, true);
+                });
+              });
+            } catch (e) {}
+          })();
+        </script>
+
+        {/* Quiet Page Footer with Colophon Link */}
         <footer class="folio-page-foot">
           <span>ACCIRE · POS</span>
-          <div class="folio-foot-actions">
-            <button type="button" class="folio-foot-topbtn" data-scroll-top>
-              ↑ 回到顶部
-            </button>
-            <span aria-hidden="true">·</span>
-            <a href="/blog/colophon/">版记</a>
-          </div>
+          <a href="/blog/me/#colophon">版记</a>
         </footer>
       </div>
     </main>
@@ -430,6 +579,21 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
         heading.parentNode?.insertBefore(details, heading);
         heading.remove();
       });
+
+      const foldAllBtn = document.querySelector<HTMLButtonElement>("[data-fold-all]");
+      if (foldAllBtn && foldAllBtn.dataset.bound !== "1") {
+        foldAllBtn.dataset.bound = "1";
+        foldAllBtn.addEventListener("click", () => {
+          const allDetails = Array.from(article.querySelectorAll<HTMLDetailsElement>("details"));
+          const currentlyOpen = foldAllBtn.dataset.state !== "closed";
+          const nextOpen = !currentlyOpen;
+          allDetails.forEach((d) => {
+            d.open = nextOpen;
+          });
+          foldAllBtn.dataset.state = nextOpen ? "open" : "closed";
+          foldAllBtn.textContent = nextOpen ? "[ 折叠全部 ]" : "[ 展开全部 ]";
+        });
+      }
     }
 
     // 2. Wrap <pre> code blocks into contact-sheet specimen blocks

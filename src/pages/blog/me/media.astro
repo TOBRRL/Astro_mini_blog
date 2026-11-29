@@ -1,0 +1,26 @@
+---
+import { getEntry } from "astro:content";
+import MeMediaArchive from "../../../components/MeMediaArchive.astro";
+import MeShell from "../../../components/MeShell.astro";
+import contentCoverCache from "../../../content/me/cover-cache.json";
+import Layout from "../../../layouts/Layout.astro";
+import { parseMediaArchiveMarkdown } from "../../../lib/folio";
+
+const entry = await getEntry("me", "media");
+const archive = parseMediaArchiveMarkdown(
+  entry?.body ?? "",
+  contentCoverCache as Record<string, string>,
+);
+---
+
+<Layout
+  title="媒体 · ME · ACCIRE"
+  description={entry?.data.description ?? "正在看、正在听的作品总览，以及历年电影、书籍、音乐与游戏封面墙。"}
+>
+  <MeShell active="media">
+    <MeMediaArchive
+      title={entry?.data.title ?? "媒体"}
+      archive={archive}
+    />
+  </MeShell>
+</Layout>

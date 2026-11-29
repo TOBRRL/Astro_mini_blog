@@ -1,0 +1,27 @@
+---
+import { getEntry } from "astro:content";
+import MeGoods from "../../../components/MeGoods.astro";
+import MeShell from "../../../components/MeShell.astro";
+import goodsCache from "../../../content/me/goods-cache.json";
+import Layout from "../../../layouts/Layout.astro";
+import { parseGoodsMarkdown } from "../../../lib/folio";
+
+const entry = await getEntry("me", "uses");
+const groups = parseGoodsMarkdown(
+  entry?.body ?? "",
+  goodsCache as Record<string, string>,
+);
+---
+
+<Layout
+  title="器物 · ME · ACCIRE"
+  description={entry?.data.description ?? "日常使用的硬件、软件与生活好物清单。"}
+>
+  <MeShell active="uses">
+    <MeGoods
+      title={entry?.data.title ?? "我的器物"}
+      subtitle={entry?.data.subtitle}
+      groups={groups}
+    />
+  </MeShell>
+</Layout>

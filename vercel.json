@@ -3,6 +3,8 @@
   "redirects": [
     { "source": "/tags", "destination": "/blog/tags/", "permanent": true },
     { "source": "/tags/:tag", "destination": "/blog/tags/:tag/", "permanent": true },
+    { "source": "/blog/now", "destination": "/blog/me/", "permanent": true },
+    { "source": "/blog/colophon", "destination": "/blog/me/", "permanent": true },
     { "source": "/rss.xml", "destination": "/blog/rss.xml", "permanent": true }
   ]
 }

@@ -1,0 +1,490 @@
+---
+import type { BookmarkGroup, CatalogGroup } from "../lib/folio";
+
+interface Props {
+  title: string;
+  searchPlaceholder: string;
+  kind: "media" | "uses" | "links";
+  catalogGroups?: CatalogGroup[];
+  bookmarkGroups?: BookmarkGroup[];
+}
+
+const {
+  title,
+  searchPlaceholder,
+  kind,
+  catalogGroups = [],
+  bookmarkGroups = [],
+} = Astro.props;
+
+const isLinks = kind === "links";
+const groups = isLinks
+  ? bookmarkGroups.map((g) => ({ category: g.category, count: g.items.length }))
+  : catalogGroups.map((g) => ({ category: g.category, count: g.items.length }));
+
+const totalCount = groups.reduce((acc, g) => acc + g.count, 0);
+---
+
+<section class="me-catalog" data-me-catalog>
+  <header class="me-cat-header">
+    <div class="me-cat-top">
+      <h1 class="me-cat-title">{title}</h1>
+      <span class="me-cat-total" data-cat-total>
+        共 {totalCount} 条
+      </span>
+    </div>
+
+    <div class="me-cat-toolbar">
+      <div class="me-cat-filters" role="tablist" aria-label="分类筛选">
+        <button
+          type="button"
+          role="tab"
+          aria-selected="true"
+          class="me-filter-btn is-active"
+          data-cat-btn="__all__"
+        >
+          <span>全部</span>
+          <span class="btn-cnt">{String(totalCount).padStart(2, "0")}</span>
+        </button>
+
+        {
+          groups.map((g) => (
+            <button
+              type="button"
+              role="tab"
+              aria-selected="false"
+              class="me-filter-btn"
+              data-cat-btn={g.category}
+            >
+              <span>{g.category}</span>
+              <span class="btn-cnt">{String(g.count).padStart(2, "0")}</span>
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="me-cat-search">
+        <input
+          type="text"
+          class="me-search-input"
+          data-cat-search
+          placeholder={searchPlaceholder}
+          autocomplete="off"
+          spellcheck="false"
+          aria-label={searchPlaceholder}
+        />
+      </div>
+    </div>
+  </header>
+
+  <div class="me-cat-groups" data-cat-groups>
+    {
+      isLinks
+        ? bookmarkGroups.map((group) => (
+            <div class="me-group-block" data-group-name={group.category}>
+              <div class="me-group-head">
+                <h2 class="me-group-title">{group.category}</h2>
+                <span class="me-group-cnt" data-group-cnt>
+                  {group.items.length}
+                </span>
+              </div>
+
+              <ul class="me-ledger-list">
+                {group.items.map((it) => {
+                  const hay = `${group.category} ${it.title} ${it.domain} ${it.note}`.toLowerCase();
+                  return (
+                    <li class="me-ledger-item" data-search-hay={hay}>
+                      <a
+                        class="me-ledger-link"
+                        href={it.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <div class="me-row-main">
+                          <span class="me-row-title">{it.title}</span>
+                          {it.note && <span class="me-row-note">{it.note}</span>}
+                        </div>
+                        <span class="me-row-domain">
+                          {it.domain}
+                          <span aria-hidden="true">↗</span>
+                        </span>
+                      </a>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+        : catalogGroups.map((group) => (
+            <div class="me-group-block" data-group-name={group.category}>
+              <div class="me-group-head">
+                <h2 class="me-group-title">{group.category}</h2>
+                <span class="me-group-cnt" data-group-cnt>
+                  {group.items.length}
+                </span>
+              </div>
+
+              <ul class="me-ledger-list">
+                {group.items.map((it) => {
+                  const hay = `${group.category} ${it.title} ${it.sub} ${it.meta} ${it.note}`.toLowerCase();
+                  return (
+                    <li class="me-ledger-item" data-search-hay={hay}>
+                      <div class="me-ledger-static">
+                        <div class="me-row-main">
+                          <span class="me-row-title">{it.title}</span>
+                          {it.sub && <span class="me-row-sub">{it.sub}</span>}
+                          {it.note && <span class="me-row-note">{it.note}</span>}
+                        </div>
+                        {it.meta && <span class="me-row-meta">{it.meta}</span>}
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          ))
+    }
+  </div>
+
+  <p class="me-cat-empty" data-cat-empty hidden>
+    未找到匹配的归档条目。
+  </p>
+</section>
+
+<script>
+  const setupMeCatalog = () => {
+    const root = document.querySelector<HTMLElement>("[data-me-catalog]");
+    if (!root || root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+
+    const btns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-cat-btn]"));
+    const searchInput = root.querySelector<HTMLInputElement>("[data-cat-search]");
+    const groupBlocks = Array.from(root.querySelectorAll<HTMLElement>("[data-group-name]"));
+    const totalEl = root.querySelector<HTMLElement>("[data-cat-total]");
+    const emptyEl = root.querySelector<HTMLElement>("[data-cat-empty]");
+
+    let activeCat = "__all__";
+
+    const updateView = () => {
+      const q = (searchInput?.value || "").trim().toLowerCase();
+      const terms = q ? q.split(/\s+/).filter(Boolean) : [];
+
+      let visibleTotal = 0;
+
+      groupBlocks.forEach((block) => {
+        const gName = block.dataset.groupName || "";
+        const catMatches = activeCat === "__all__" || activeCat === gName;
+        const items = Array.from(block.querySelectorAll<HTMLElement>(".me-ledger-item"));
+        let groupVisible = 0;
+
+        items.forEach((li) => {
+          if (!catMatches) {
+            li.hidden = true;
+            return;
+          }
+          const hay = li.dataset.searchHay || "";
+          const textMatches = terms.every((t) => hay.includes(t));
+          li.hidden = !textMatches;
+          if (textMatches) {
+            groupVisible++;
+            visibleTotal++;
+          }
+        });
+
+        block.hidden = groupVisible === 0;
+        const cntEl = block.querySelector<HTMLElement>("[data-group-cnt]");
+        if (cntEl) cntEl.textContent = String(groupVisible);
+      });
+
+      if (totalEl) totalEl.textContent = `共 ${visibleTotal} 条`;
+      if (emptyEl) emptyEl.hidden = visibleTotal > 0;
+    };
+
+    btns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeCat = btn.dataset.catBtn || "__all__";
+        btns.forEach((b) => {
+          const isAct = b === btn;
+          b.classList.toggle("is-active", isAct);
+          b.setAttribute("aria-selected", isAct ? "true" : "false");
+        });
+        updateView();
+      });
+    });
+
+    searchInput?.addEventListener("input", updateView);
+  };
+
+  setupMeCatalog();
+  document.addEventListener("astro:page-load", setupMeCatalog);
+</script>
+
+<style>
+  .me-catalog {
+    max-width: 780px;
+  }
+
+  .me-cat-header {
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .me-cat-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .me-cat-title {
+    margin: 0;
+    font-family: var(--folio-serif);
+    font-size: 1.65rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--folio-ink);
+  }
+
+  .me-cat-total {
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+  }
+
+  .me-cat-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+  }
+
+  .me-cat-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .me-filter-btn {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 5px;
+    padding: 4px 10px;
+    border: 1px solid var(--folio-rule);
+    background: transparent;
+    font-family: var(--folio-sans);
+    font-size: 0.8rem;
+    color: var(--folio-muted);
+    cursor: pointer;
+    transition:
+      border-color 0.16s ease,
+      color 0.16s ease,
+      background-color 0.16s ease;
+  }
+
+  @media (hover: hover) {
+    .me-filter-btn:hover {
+      border-color: var(--folio-bronze);
+      color: var(--folio-ink);
+    }
+  }
+
+  .me-filter-btn.is-active {
+    border-color: var(--folio-bronze);
+    background-color: var(--folio-quote-bg);
+    color: var(--folio-ink);
+    font-weight: 600;
+  }
+
+  .me-filter-btn .btn-cnt {
+    font-family: var(--folio-mono);
+    font-size: 0.72rem;
+    color: var(--folio-muted);
+  }
+
+  .me-filter-btn.is-active .btn-cnt {
+    color: var(--folio-bronze);
+  }
+
+  .me-cat-search {
+    min-width: 180px;
+    flex: 0 1 210px;
+  }
+
+  .me-search-input {
+    width: 100%;
+    padding: 4px 2px;
+    border: 0;
+    border-bottom: 1px solid var(--folio-rule);
+    background: transparent;
+    font-family: var(--folio-sans);
+    font-size: 0.82rem;
+    color: var(--folio-ink);
+    outline: none;
+    transition: border-color 0.16s ease;
+  }
+
+  .me-search-input::placeholder {
+    color: var(--folio-muted);
+    opacity: 0.75;
+  }
+
+  .me-search-input:focus {
+    border-bottom-color: var(--folio-bronze);
+  }
+
+  .me-cat-groups {
+    padding-top: 8px;
+  }
+
+  .me-group-block[hidden],
+  .me-ledger-item[hidden],
+  .me-cat-empty[hidden] {
+    display: none !important;
+  }
+
+  .me-group-block {
+    margin-top: 26px;
+  }
+
+  .me-group-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .me-group-title {
+    margin: 0;
+    font-family: var(--folio-sans);
+    font-size: 0.84rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: var(--folio-bronze);
+  }
+
+  .me-group-cnt {
+    font-family: var(--folio-mono);
+    font-size: 0.76rem;
+    color: var(--folio-muted);
+  }
+
+  .me-ledger-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .me-ledger-item {
+    border-bottom: 1px solid var(--folio-rule-soft);
+  }
+
+  .me-ledger-static,
+  .me-ledger-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 4px;
+    text-decoration: none;
+    color: var(--folio-ink);
+    transition: background-color 0.15s ease;
+  }
+
+  @media (hover: hover) {
+    .me-ledger-link:hover {
+      background-color: var(--folio-surface-hover);
+    }
+    .me-ledger-link:hover .me-row-title {
+      color: var(--folio-bronze);
+    }
+  }
+
+  .me-row-main {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 12px;
+    min-width: 0;
+  }
+
+  .me-row-title {
+    font-family: var(--folio-serif);
+    font-size: 1.02rem;
+    font-weight: 560;
+    color: var(--folio-ink);
+    transition: color 0.15s ease;
+  }
+
+  .me-row-sub {
+    font-family: var(--folio-sans);
+    font-size: 0.8rem;
+    color: var(--folio-muted);
+  }
+
+  .me-row-sub::before {
+    content: "· ";
+  }
+
+  .me-row-note {
+    font-family: var(--folio-sans);
+    font-size: 0.82rem;
+    color: var(--folio-muted);
+  }
+
+  .me-row-note::before {
+    content: "— ";
+    color: var(--folio-faint);
+  }
+
+  .me-row-meta {
+    flex-shrink: 0;
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+    white-space: nowrap;
+  }
+
+  .me-row-domain {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: baseline;
+    gap: 3px;
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-bronze);
+    white-space: nowrap;
+  }
+
+  .me-cat-empty {
+    padding: 36px 0;
+    font-family: var(--folio-sans);
+    font-size: 0.9rem;
+    color: var(--folio-muted);
+  }
+
+  @media (max-width: 640px) {
+    .me-cat-title {
+      font-size: 1.42rem;
+    }
+
+    .me-cat-search {
+      flex: 1 1 100%;
+    }
+
+    .me-ledger-static,
+    .me-ledger-link {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 11px 2px;
+    }
+
+    .me-row-note::before {
+      content: "";
+    }
+  }
+</style>

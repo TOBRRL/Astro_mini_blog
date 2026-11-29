@@ -1,0 +1,281 @@
+---
+interface Props {
+  active: "now" | "media" | "uses" | "links";
+}
+
+const { active } = Astro.props;
+
+const navItems = [
+  { key: "now", label: "近况", href: "/blog/me/" },
+  { key: "media", label: "媒体", href: "/blog/me/media/" },
+  { key: "uses", label: "器物", href: "/blog/me/uses/" },
+  { key: "links", label: "书签", href: "/blog/me/links/" },
+] as const;
+
+const extLinks = [
+  { label: "GitHub", href: "https://github.com/TOBRRL", external: true },
+  { label: "X", href: "https://x.com/Accire3", external: true },
+  { label: "Main Site", href: "/", external: false },
+] as const;
+---
+
+<div class="me-shell">
+  {/* Mobile Top Sub-Navigation & External Links Strip (< 768px) */}
+  <div class="me-mob-bar">
+    <nav class="me-mob-tabs" aria-label="个人模块切换">
+      {
+        navItems.map((it) => (
+          <a
+            href={it.href}
+            class:list={["me-mob-tab", { "is-active": active === it.key }]}
+            aria-current={active === it.key ? "page" : undefined}
+          >
+            {it.label}
+          </a>
+        ))
+      }
+    </nav>
+
+    <div class="me-mob-exts" aria-label="外部链接">
+      {
+        extLinks.map((ext) => (
+          <a
+            href={ext.href}
+            target={ext.external ? "_blank" : undefined}
+            rel={ext.external ? "noopener noreferrer" : undefined}
+          >
+            {ext.label}
+            <span aria-hidden="true">↗</span>
+          </a>
+        ))
+      }
+    </div>
+  </div>
+
+  <div class="me-grid">
+    {/* PC Slim Left Rail (132px, >= 768px) */}
+    <aside class="me-rail" aria-label="个人分栏与外链">
+      <div class="me-rail-sticky">
+        <nav class="me-rail-nav" aria-label="个人分栏">
+          {
+            navItems.map((it) => (
+              <a
+                href={it.href}
+                class:list={["me-rail-item", { "is-active": active === it.key }]}
+                aria-current={active === it.key ? "page" : undefined}
+              >
+                {it.label}
+              </a>
+            ))
+          }
+        </nav>
+
+        <div class="me-rail-exts" aria-label="站点与社交链接">
+          {
+            extLinks.map((ext) => (
+              <a
+                class="me-ext-link"
+                href={ext.href}
+                target={ext.external ? "_blank" : undefined}
+                rel={ext.external ? "noopener noreferrer" : undefined}
+              >
+                <span>{ext.label}</span>
+                <span class="ext-arr" aria-hidden="true">
+                  ↗
+                </span>
+              </a>
+            ))
+          }
+        </div>
+      </div>
+    </aside>
+
+    {/* Right Dedicated Single-Purpose Page Canvas */}
+    <main class="me-main">
+      <slot />
+    </main>
+  </div>
+</div>
+
+<style>
+  .me-mob-bar {
+    display: none;
+  }
+
+  .me-grid {
+    display: grid;
+    grid-template-columns: 146px minmax(0, 1fr);
+    align-items: start;
+    padding-top: 22px;
+  }
+
+  .me-rail {
+    position: relative;
+    border-right: 1px solid var(--folio-rule);
+    padding: 8px 14px 36px 26px;
+    min-height: 360px;
+  }
+
+  .me-rail::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 4px;
+    bottom: 0;
+    width: 12px;
+    background-image: var(--sprocket-svg);
+    background-repeat: repeat-y;
+    background-position: left 8px;
+    pointer-events: none;
+  }
+
+  .me-rail-sticky {
+    position: sticky;
+    top: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .me-rail-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .me-rail-item {
+    display: block;
+    padding: 8px 10px;
+    border-left: 2px solid transparent;
+    font-family: var(--folio-sans);
+    font-size: 0.9rem;
+    color: var(--folio-muted);
+    text-decoration: none;
+    transition:
+      color 0.16s ease,
+      background-color 0.16s ease,
+      border-color 0.16s ease;
+  }
+
+  @media (hover: hover) {
+    .me-rail-item:hover {
+      color: var(--folio-ink);
+      background-color: var(--folio-surface-hover);
+    }
+  }
+
+  .me-rail-item.is-active {
+    border-left-color: var(--folio-bronze);
+    background-color: var(--folio-quote-bg);
+    color: var(--folio-ink);
+    font-weight: 600;
+  }
+
+  .me-rail-exts {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding-top: 18px;
+    border-top: 1px solid var(--folio-rule-soft);
+  }
+
+  .me-ext-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 2px 4px;
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color 0.16s ease;
+  }
+
+  .me-ext-link .ext-arr {
+    color: var(--folio-bronze);
+    font-size: 0.76rem;
+    transition: transform 0.16s ease;
+  }
+
+  @media (hover: hover) {
+    .me-ext-link:hover {
+      color: var(--folio-ink);
+    }
+    .me-ext-link:hover .ext-arr {
+      transform: translate(1px, -1px);
+    }
+  }
+
+  .me-main {
+    min-width: 0;
+    padding: 8px 0 48px 44px;
+  }
+
+  @media (max-width: 767px) {
+    .me-mob-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--folio-rule);
+    }
+
+    .me-mob-tabs {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .me-mob-tab {
+      padding: 3px 0;
+      border-bottom: 2px solid transparent;
+      font-family: var(--folio-sans);
+      font-size: 0.88rem;
+      color: var(--folio-muted);
+      text-decoration: none;
+    }
+
+    .me-mob-tab.is-active {
+      border-bottom-color: var(--folio-bronze);
+      color: var(--folio-ink);
+      font-weight: 600;
+    }
+
+    .me-mob-exts {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: var(--folio-mono);
+      font-size: 0.76rem;
+    }
+
+    .me-mob-exts a {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 2px;
+      color: var(--folio-muted);
+      text-decoration: none;
+    }
+
+    .me-mob-exts a span {
+      color: var(--folio-bronze);
+    }
+
+    .me-grid {
+      display: block;
+      padding-top: 18px;
+    }
+
+    .me-rail {
+      display: none;
+    }
+
+    .me-main {
+      padding: 0 0 36px 0;
+    }
+  }
+</style>

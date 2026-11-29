@@ -124,6 +124,7 @@ const initialFilteredTotal =
                 <ul class="tags-compact-list">
                   {yrPosts.map((post) => {
                     const postTags = post.data.tags ?? [];
+                    const primaryTag = postTags[0] ?? "";
                     const isRecipe = postTags.includes("酱料女皇");
                     const code = isRecipe
                       ? (epMap.get(post.id) ?? "EP.01")
@@ -134,6 +135,11 @@ const initialFilteredTotal =
                     const recipeMeta = isRecipe
                       ? [post.data.cookTime, post.data.cookware].filter(Boolean).join(" · ")
                       : "";
+                    const baseHref = `/blog/${post.id}/`;
+                    const initialHref =
+                      currentSelection === "__all__" || currentSelection === primaryTag
+                        ? baseHref
+                        : `${baseHref}?from=${encodeURIComponent(currentSelection)}`;
 
                     return (
                       <li
@@ -141,7 +147,12 @@ const initialFilteredTotal =
                         data-post-tags={JSON.stringify(postTags)}
                         style={!matchesInitial ? "display:none;" : undefined}
                       >
-                        <a class="tags-compact-link" href={`/blog/${post.id}/`}>
+                        <a
+                          class="tags-compact-link"
+                          href={initialHref}
+                          data-base-href={baseHref}
+                          data-primary-tag={primaryTag}
+                        >
                           <span class="tc-code">{code}</span>
                           <span class="tc-main">
                             <span class="tc-title">{post.data.title}</span>
@@ -237,6 +248,15 @@ const initialFilteredTotal =
           if (chipWrap) {
             chipWrap.style.display =
               tagKey === "__all__" || rowTags.length > 1 ? "" : "none";
+          }
+          const linkEl = row.querySelector<HTMLAnchorElement>(".tags-compact-link");
+          if (linkEl) {
+            const baseHref = linkEl.dataset.baseHref || "";
+            const primaryTag = linkEl.dataset.primaryTag || "";
+            linkEl.href =
+              tagKey === "__all__" || tagKey === primaryTag
+                ? baseHref
+                : `${baseHref}?from=${encodeURIComponent(tagKey)}`;
           }
         });
 
@@ -401,23 +421,11 @@ const initialFilteredTotal =
   }
 
   .tags-year-head {
-    position: relative;
     display: flex;
     align-items: baseline;
     justify-content: space-between;
-    padding: 12px 0 12px;
-    border-top: 1.5px solid var(--folio-ink);
-    border-bottom: 1px solid var(--folio-rule);
-  }
-
-  .tags-year-head::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: -1.5px;
-    width: 34px;
-    height: 3px;
-    background-color: var(--folio-bronze);
+    padding: 10px 0 12px;
+    border-bottom: 1.5px solid var(--folio-ink);
   }
 
   .tags-year-num {
@@ -580,16 +588,6 @@ const initialFilteredTotal =
       background-color: var(--folio-ink);
       border-color: var(--folio-ink);
       color: var(--folio-bg);
-    }
-
-    .tags-mob-cell.is-active::before {
-      content: "";
-      position: absolute;
-      left: -1px;
-      top: -1px;
-      width: 24px;
-      height: 3px;
-      background-color: var(--folio-bronze);
     }
 
     .cell-name {

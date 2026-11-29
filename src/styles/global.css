@@ -99,6 +99,25 @@ summary:focus-visible {
    Top Contact-Sheet Micro-Ruler & Header
    ========================================================================== */
 
+/* Live Top-of-Viewport Reading Progress Bar */
+.folio-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2.5px;
+  z-index: 60;
+  pointer-events: none;
+  background: transparent;
+}
+
+.folio-progress-bar {
+  height: 100%;
+  width: 0%;
+  background-color: var(--folio-bronze);
+  transition: width 0.08s linear;
+}
+
 .folio-ruler {
   width: 100%;
   height: 14px;
@@ -176,10 +195,6 @@ summary:focus-visible {
   height: 2px;
   background-color: var(--folio-bronze);
   transition: width 0.22s ease;
-}
-
-.folio-brand.is-home::after {
-  width: 18px;
 }
 
 @media (hover: hover) {
@@ -310,22 +325,10 @@ summary:focus-visible {
   pointer-events: none;
 }
 
-/* Small antique-bronze horizontal notch crossing the 24% vertical rail */
-.folio-row-rail::after {
-  content: "";
-  position: absolute;
-  right: -6px;
-  top: 48px;
-  width: 11px;
-  height: 1.5px;
-  background-color: var(--folio-bronze);
-  pointer-events: none;
-}
-
 .folio-year-mark {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 6px;
   padding-top: 2px;
 }
 
@@ -336,12 +339,6 @@ summary:focus-visible {
   letter-spacing: 0.02em;
   line-height: 1;
   color: var(--folio-ink);
-}
-
-.folio-year-bar {
-  width: 26px;
-  height: 2px;
-  background-color: var(--folio-bronze);
 }
 
 .folio-exposure {
@@ -392,37 +389,10 @@ summary:focus-visible {
   border-bottom: 1px solid var(--folio-rule);
 }
 
-/* Signature antique-bronze top-left tick that subtly lengthens on hover */
-.folio-plate::before {
-  content: "";
-  position: absolute;
-  left: 18px;
-  top: -1px;
-  width: 26px;
-  height: 2.5px;
-  background-color: var(--folio-bronze);
-  transition: width 0.24s ease;
-}
-
-/* Subtle bottom-right '+' registration mark */
-.folio-plate::after {
-  content: "+";
-  position: absolute;
-  right: 16px;
-  bottom: 8px;
-  font-family: var(--folio-mono);
-  font-size: 0.78rem;
-  line-height: 1;
-  color: var(--folio-faint);
-  pointer-events: none;
-}
-
 @media (hover: hover) {
   .folio-plate:hover {
     background-color: var(--folio-surface-hover);
-  }
-  .folio-plate:hover::before {
-    width: 48px;
+    box-shadow: inset 3px 0 0 var(--folio-bronze);
   }
 }
 
@@ -523,10 +493,8 @@ summary:focus-visible {
     left: 10px;
   }
 
-  .folio-row-rail::after,
   .folio-year-mark,
-  .folio-short-date,
-  .folio-plate::after {
+  .folio-short-date {
     display: none;
   }
 
@@ -554,15 +522,6 @@ summary:focus-visible {
 
   .folio-row:first-child .folio-plate {
     border-top: 0;
-  }
-
-  .folio-row:first-child .folio-plate::before {
-    display: none;
-  }
-
-  .folio-plate::before {
-    left: 0;
-    width: 18px;
   }
 
   .folio-plate-link {
@@ -644,6 +603,12 @@ summary:focus-visible {
   color: var(--folio-muted);
 }
 
+.folio-article-meta .meta-stats {
+  font-family: var(--folio-sans);
+  font-size: 0.78rem;
+  color: var(--folio-muted);
+}
+
 .folio-article-meta .meta-tags {
   display: flex;
   flex-wrap: wrap;
@@ -689,9 +654,9 @@ summary:focus-visible {
   content: "";
   position: absolute;
   left: 0;
-  top: 0.62em;
-  width: 11px;
-  height: 2px;
+  top: 0.22em;
+  bottom: 0.22em;
+  width: 2.5px;
   background-color: var(--folio-bronze);
 }
 
@@ -710,20 +675,35 @@ summary:focus-visible {
 }
 
 .folio-article-head {
-  position: relative;
-  border-top: 1px solid var(--folio-rule);
-  padding-top: 22px;
-  margin-bottom: 32px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 18px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--folio-rule);
 }
 
-.folio-article-head::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -1px;
-  width: 38px;
-  height: 3px;
-  background-color: var(--folio-bronze);
+.folio-fold-all-btn {
+  padding: 3px 8px;
+  border: 1px solid var(--folio-rule);
+  background: transparent;
+  font-family: var(--folio-sans);
+  font-size: 0.78rem;
+  color: var(--folio-muted);
+  cursor: pointer;
+  flex-shrink: 0;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.folio-fold-all-btn:hover {
+  border-color: var(--folio-bronze);
+  color: var(--folio-ink);
+  background-color: var(--folio-surface-hover);
 }
 
 .folio-article-title {
@@ -788,14 +768,9 @@ summary:focus-visible {
   }
 
   .folio-article-head {
-    border-top: 0;
-    padding-top: 14px;
-    margin-bottom: 24px;
-  }
-
-  .folio-article-head::before {
-    top: 0;
-    width: 28px;
+    padding-top: 4px;
+    padding-bottom: 14px;
+    margin-bottom: 22px;
   }
 }
 
@@ -851,38 +826,12 @@ summary:focus-visible {
 
 .folio-prose h2,
 .folio-prose summary.h2 {
-  position: relative;
-  padding-left: 24px;
   font-size: 1.38rem;
-}
-
-.folio-prose h2::before,
-.folio-prose summary.h2::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.68em;
-  width: 15px;
-  height: 2px;
-  background-color: var(--folio-bronze);
 }
 
 .folio-prose h3,
 .folio-prose summary.h3 {
-  position: relative;
-  padding-left: 20px;
   font-size: 1.16rem;
-}
-
-.folio-prose h3::before,
-.folio-prose summary.h3::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0.7em;
-  width: 11px;
-  height: 1.5px;
-  background-color: var(--folio-bronze);
 }
 
 .folio-prose h4,
@@ -996,17 +945,6 @@ summary:focus-visible {
   margin: 1.75em 0;
   border: 1px solid var(--folio-code-border);
   background-color: var(--folio-code-bg);
-}
-
-.code-specimen::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: -1px;
-  width: 28px;
-  height: 3px;
-  background-color: var(--folio-bronze);
-  z-index: 2;
 }
 
 .code-specimen-bar {
@@ -1217,17 +1155,6 @@ summary:focus-visible {
   max-height: min(560px, 84svh);
 }
 
-.search-panel::before {
-  content: "";
-  position: absolute;
-  left: -1px;
-  top: -1px;
-  width: 44px;
-  height: 3px;
-  background-color: var(--folio-bronze);
-  z-index: 2;
-}
-
 .search-input-row {
   display: flex;
   align-items: center;
@@ -1384,112 +1311,249 @@ summary:focus-visible {
 }
 
 /* ==========================================================================
-   Article Footer: Revision Timestamp, Prev/Next Cards & Quiet Page Foot
+   Article Footer: Revision Timestamp, Same-Tag Topic Micro-Directory & Foot
    ========================================================================== */
 
 .folio-post-colophon {
-  position: relative;
   display: flex;
   align-items: baseline;
   justify-content: space-between;
   gap: 16px;
   margin-top: 52px;
   padding-top: 16px;
+  border-top: 1px solid var(--folio-rule-soft);
   font-family: var(--folio-sans);
   font-size: 0.84rem;
   color: var(--folio-muted);
 }
 
-.folio-post-colophon::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  width: 22px;
-  height: 2px;
-  background-color: var(--folio-bronze);
+.folio-topic-drawer-wrap {
+  margin-top: 22px;
 }
 
-.folio-post-colophon .reg-plus {
-  font-family: var(--folio-mono);
-  color: var(--folio-faint);
+.folio-topic-drawer[hidden] {
+  display: none !important;
 }
 
-.folio-prevnext {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 22px;
-  margin-top: 26px;
+.folio-topic-drawer {
+  border: 1px solid var(--folio-rule);
+  background-color: var(--folio-quote-bg);
 }
 
-.folio-pn-card {
-  position: relative;
+.topic-drawer-head {
   display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 20px 18px 22px;
-  border-top: 1px solid var(--folio-rule);
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 11px 16px;
   border-bottom: 1px solid var(--folio-rule);
-  text-decoration: none;
-  transition: background-color 0.2s ease;
-}
-
-.folio-pn-card::before {
-  content: "";
-  position: absolute;
-  top: -1px;
-  left: 0;
-  width: 26px;
-  height: 2.5px;
-  background-color: var(--folio-bronze);
-  transition: width 0.22s ease;
-}
-
-.folio-pn-card.is-next {
-  text-align: right;
-  align-items: flex-end;
-}
-
-.folio-pn-card.is-next::before {
-  left: auto;
-  right: 0;
-}
-
-@media (hover: hover) {
-  .folio-pn-card:hover {
-    background-color: var(--folio-surface-hover);
-  }
-  .folio-pn-card:hover::before {
-    width: 44px;
-  }
-}
-
-.folio-pn-dir {
   font-family: var(--folio-sans);
-  font-size: 0.8rem;
-  font-weight: 550;
-  color: var(--folio-bronze);
+  font-size: 0.82rem;
 }
 
-.folio-pn-title {
-  font-family: var(--folio-serif);
-  font-size: 1.18rem;
+.topic-drawer-title-group {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.topic-drawer-prefix,
+.topic-drawer-count {
+  color: var(--folio-muted);
+}
+
+.topic-tag-single {
   font-weight: 600;
-  line-height: 1.35;
+  color: var(--folio-bronze);
+  text-decoration: none;
+  transition: color 0.16s ease;
+}
+
+.topic-tag-single:hover {
   color: var(--folio-ink);
 }
 
-.folio-pn-meta {
+.topic-tag-tabs {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.topic-tag-tab {
+  padding: 2px 8px;
+  border: 1px solid var(--folio-rule);
+  background: transparent;
   font-family: var(--folio-sans);
   font-size: 0.78rem;
   color: var(--folio-muted);
+  cursor: pointer;
+  transition:
+    border-color 0.16s ease,
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+
+.topic-tag-tab:hover {
+  border-color: var(--folio-bronze);
+  color: var(--folio-ink);
+}
+
+.topic-tag-tab.is-active {
+  border-color: var(--folio-bronze);
+  color: var(--folio-bronze);
+  background-color: var(--folio-bg);
+  font-weight: 600;
+}
+
+.topic-drawer-more {
+  font-family: var(--folio-sans);
+  font-size: 0.8rem;
+  color: var(--folio-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.topic-drawer-more:hover {
+  color: var(--folio-bronze);
+}
+
+.topic-drawer-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.topic-drawer-row {
+  display: grid;
+  grid-template-columns: 14px 48px minmax(0, 1fr) auto;
+  align-items: baseline;
+  column-gap: 8px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--folio-rule-soft);
+  text-decoration: none;
+  color: var(--folio-ink);
+  transition: background-color 0.16s ease;
+}
+
+.topic-drawer-row:first-child {
+  border-top: 0;
+}
+
+a.topic-drawer-row:hover {
+  background-color: var(--folio-surface-hover);
+}
+
+.topic-drawer-row.is-current {
+  background-color: var(--folio-bg);
+  cursor: default;
+}
+
+.td-dot {
+  font-size: 0.56rem;
+  line-height: 1;
+  color: var(--folio-bronze);
+  transform: translateY(-1px);
+}
+
+.td-code {
+  font-family: var(--folio-mono);
+  font-size: 0.82rem;
+  color: var(--folio-muted);
+}
+
+.topic-drawer-row.is-current .td-code {
+  color: var(--folio-bronze);
+  font-weight: 600;
+}
+
+.td-title {
+  font-family: var(--folio-serif);
+  font-size: 1.03rem;
+  font-weight: 560;
+  line-height: 1.45;
+  color: var(--folio-ink);
+  min-width: 0;
+}
+
+a.topic-drawer-row:hover .td-title {
+  color: var(--folio-bronze);
+}
+
+.td-sub {
+  margin-left: 6px;
+  font-family: var(--folio-sans);
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: var(--folio-muted);
+}
+
+.td-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.td-cur-badge {
+  padding: 1px 6px;
+  border: 1px solid var(--folio-rule);
+  font-family: var(--folio-sans);
+  font-size: 0.72rem;
+  color: var(--folio-bronze);
+}
+
+.td-date {
+  font-family: var(--folio-mono);
+  font-size: 0.8rem;
+  color: var(--folio-muted);
+}
+
+.td-arrow {
+  font-family: var(--folio-mono);
+  font-size: 0.82rem;
+  color: var(--folio-faint);
+  transition:
+    color 0.16s ease,
+    transform 0.16s ease;
+}
+
+a.topic-drawer-row:hover .td-arrow {
+  color: var(--folio-bronze);
+  transform: translateX(2px);
+}
+
+.topic-drawer-solo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 16px;
+  border-top: 1px dashed var(--folio-rule);
+  font-family: var(--folio-sans);
+  font-size: 0.8rem;
+  color: var(--folio-muted);
+}
+
+.topic-drawer-solo a {
+  color: var(--folio-muted);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.16s ease;
+}
+
+.topic-drawer-solo a:hover {
+  color: var(--folio-bronze);
 }
 
 .folio-page-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-top: 56px;
+  margin-top: 48px;
   padding-top: 16px;
   border-top: 1px solid var(--folio-rule-soft);
   font-size: 0.8rem;
@@ -1513,17 +1577,27 @@ summary:focus-visible {
 }
 
 @media (max-width: 640px) {
-  .folio-prevnext {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .topic-drawer-head {
+    padding: 10px 13px;
   }
-  .folio-pn-card.is-next {
-    text-align: left;
-    align-items: flex-start;
+
+  .topic-drawer-row {
+    grid-template-columns: 12px 42px minmax(0, 1fr) auto;
+    column-gap: 6px;
+    padding: 11px 13px;
   }
-  .folio-pn-card.is-next::before {
-    left: 0;
-    right: auto;
+
+  .td-title {
+    font-size: 0.96rem;
+  }
+
+  .td-arrow {
+    display: none;
+  }
+
+  .topic-drawer-solo {
+    padding: 10px 13px;
+    font-size: 0.78rem;
   }
 }
 
@@ -1539,16 +1613,6 @@ summary:focus-visible {
 
 .folio-row:last-child .notes-plate {
   border-bottom: 1px solid var(--folio-rule);
-}
-
-.notes-plate::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: -1px;
-  width: 24px;
-  height: 2.5px;
-  background-color: var(--folio-bronze);
 }
 
 .notes-plate .folio-prose p:first-child {
@@ -1808,16 +1872,6 @@ summary:focus-visible {
     border: 1px solid var(--folio-rule);
   }
 
-  .recipe-mob-prep::before {
-    content: "";
-    position: absolute;
-    left: -1px;
-    top: -1px;
-    width: 32px;
-    height: 3px;
-    background-color: var(--folio-bronze);
-  }
-
   .recipe-mob-prep summary {
     display: flex;
     align-items: center;
@@ -1876,50 +1930,9 @@ summary:focus-visible {
 
 /* ==========================================================================
    Ergonomic Back-to-Top System:
-   - PC (>= 900px): Native Left-Rail Action + Comfortable Right-Column Button
+   - PC (>= 900px): Comfortable Right-Column Button with Progress Fill
    - Mobile (< 900px): Large 46px High-Contrast Thumb Pill (Safe-Area Aware)
    ========================================================================== */
-
-.folio-rail-backtop {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  align-self: flex-start;
-  margin-top: 4px;
-  padding: 8px 14px 8px 12px;
-  border: 1px solid var(--folio-rule);
-  background-color: transparent;
-  color: var(--folio-muted);
-  font-family: var(--folio-sans);
-  font-size: 0.82rem;
-  cursor: pointer;
-  opacity: 0;
-  visibility: hidden;
-  transform: translateY(4px);
-  pointer-events: none;
-  transition:
-    opacity 0.2s ease,
-    visibility 0.2s ease,
-    transform 0.2s ease,
-    background-color 0.16s ease,
-    color 0.16s ease,
-    border-color 0.16s ease;
-}
-
-.folio-rail-backtop.is-visible {
-  opacity: 1;
-  visibility: visible;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
-@media (hover: hover) {
-  .folio-rail-backtop:hover {
-    background-color: var(--folio-surface-hover);
-    border-color: var(--folio-bronze);
-    color: var(--folio-ink);
-  }
-}
 
 .folio-backtop {
   position: fixed;
@@ -1960,15 +1973,16 @@ summary:focus-visible {
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
-.folio-backtop::before {
-  content: "";
+/* Live real scroll-progress fill inside bottom of button */
+.backtop-progress {
   position: absolute;
-  left: -1px;
-  top: -1px;
-  width: 20px;
-  height: 3px;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  width: 0%;
   background-color: var(--folio-bronze);
-  transition: width 0.22s ease;
+  transition: width 0.08s linear;
+  pointer-events: none;
 }
 
 .folio-backtop.is-visible {
@@ -1986,9 +2000,6 @@ summary:focus-visible {
   .folio-backtop:hover {
     background-color: var(--folio-surface-hover);
     border-color: var(--folio-bronze);
-  }
-  .folio-backtop:hover::before {
-    width: calc(100% + 2px);
   }
 }
 
@@ -2044,6 +2055,10 @@ summary:focus-visible {
     width: 16px;
     height: 16px;
     color: #c4a06a;
+  }
+
+  .folio-backtop .backtop-progress {
+    background-color: #c4a06a;
   }
 
   .dark .folio-backtop {
