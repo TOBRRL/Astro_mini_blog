@@ -102,6 +102,7 @@ updated: "2026-11-29"
 - 普罗米修斯 | Ridley Scott | tt1446714
 - 雪国列车 | 奉俊昊 | tt1706620
 - 辩护人 | 杨宇硕 | tt3404140
+- 追击者 | 罗泓轸 | tt1190539
 - 致命魔术 | Christopher Nolan | tt0482571
 - 禁闭岛 | Martin Scorsese | tt1130884
 - 盗梦空间 | Christopher Nolan | tt1375666
@@ -171,12 +172,15 @@ updated: "2026-11-29"
 ### 2020
 - Arcaea | lowiro | https://is1-ssl.mzstatic.com/image/thumb/Purple211/v4/42/7b/29/427b29bb-e110-1d0d-f5c3-486d5111f94c/AppIcon-0-0-1x_U007emarketing-0-11-0-85-220.png/512x512bb.jpg
 - 影之诗 | Cygames | 453480
+- 港诡实录 | Ghostpie Studio | 1178490
+- 艾迪芬奇的记忆 | Giant Sparrow | 501300
 - 星露谷物语 | ConcernedApe | 413150
 - 空洞骑士 | Team Cherry | 367520
 
 ### 2021
 - 战地1 | DICE | 1238840
 - 求生之路2 | Valve | 550
+- 茶杯头 | Studio MDHR | 268910
 - 欧洲卡车模拟2 | SCS Software | 227300
 - 雀魂麻将 | Cat Food Studio | 1329410
 - 疑案追声 | NEXT Studios | 942970
@@ -198,6 +202,7 @@ updated: "2026-11-29"
 
 ### 2023
 - 最终幻想14 | Square Enix | 39210
+- 烟火 | Shiying Studio | 1288310
 - 八方旅人2 | Square Enix | 1971650
 - 僵尸毁灭工程 | The Indie Stone | 108600
 - 土豆兄弟 | Blobfish | 1942280
