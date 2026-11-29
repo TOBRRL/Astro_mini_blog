@@ -26,11 +26,37 @@ updated: "2026-11-29"
 - 游戏 | 星露谷物语 | 在玩 | ConcernedApe | 周日守着电视看《酱料女皇》抄菜谱
 
 ## 电影
+### 2021
+- 火星救援 | Ridley Scott | tt3659388
+- 电锯惊魂 | James Wan | tt0387564
+- 黑客帝国 | The Wachowskis | tt0133093
+- 猫鼠游戏 | Steven Spielberg | tt0264464
+- 星际穿越 | Christopher Nolan | tt0816692
+
+### 2022
+- 小丑 | Todd Phillips | tt7286456
+- 釜山行 | 延尚昊 | tt5700672
+- 我不是药神 | 文牧野 | tt7362036
+- 楚门的世界 | Peter Weir | tt0120382
+
+### 2023
+- 致命魔术 | Christopher Nolan | tt0482571
+- 禁闭岛 | Martin Scorsese | tt1130884
+- 盗梦空间 | Christopher Nolan | tt1375666
+- 肖申克的救赎 | Frank Darabont | tt0111161
+
 ### 2024
 - 通往夏天的隧道，再见的出口 | 田口智久
 - 转生大作战 | 井上圭介
 - 重生 | 马浴柯
 - 异形：夺命舰 | 费德·阿尔瓦雷兹
+- 爆裂鼓手 | Damien Chazelle | tt2582802
+- 寄生虫 | 奉俊昊 | tt6751668
+- 蝙蝠侠：黑暗骑士崛起 | Christopher Nolan | tt1345836
+- 蝙蝠侠：黑暗骑士 | Christopher Nolan | tt0468569
+- 三傻大闹宝莱坞 | Rajkumar Hirani | tt1187043
+- 杀死比尔 | Quentin Tarantino | tt0266697
+- 敦刻尔克 | Christopher Nolan | tt5013056
 
 ### 2025
 - 唐探1900 | 陈思诚 / 戴墨
@@ -41,6 +67,8 @@ updated: "2026-11-29"
 - 731 | 赵林山
 - 震耳欲聋 | 万力
 - 惊天魔盗团3 | 鲁本·弗雷斯彻
+- 杀人回忆 | 奉俊昊 | tt0353969
+- 搏击俱乐部 | David Fincher | tt0137523
 
 ### 2026
 - 记忆碎片 | 克里斯托弗·诺兰
