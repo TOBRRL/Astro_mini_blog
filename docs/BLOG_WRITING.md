@@ -1,31 +1,43 @@
-# 博客写作与配图
+# 博客写作、手记与「酱料女皇」记录指南
 
-文章放在 `src/content/blog/`，标签使用：健身、杂学、酱料女皇。分类索引配置在 `src/tags.ts`。
+> 以 `_` 开头的文件（如 `_template.md`、`_template-酱料女皇.md`）会被构建器自动忽略，仅作本地复制模板使用。
 
-## 普通 Markdown 图片
+---
 
-推荐将图片按文章整理在 `src/assets/blog/<文章名>/`，例如 `src/assets/blog/training/squat.jpg`。
-在文章中使用相对路径，Astro 会在构建时处理本地图片并生成尺寸信息：
+## 1. 常规文章（`src/content/blog/`）
 
-```md
-![深蹲动作的侧面示意](../../assets/blog/training/squat.jpg)
-```
+- 标签使用：`健身`、`杂学`、`酱料女皇`。
+- 若旧文后续有重要补充，可在 frontmatter 增加 `updated: "2026-11-29"`，文末会自动显示 `初刊于 ... · 最后修订于 ...`。
+- 标题前加 `+`（例如 `## +三条原理`）会自动渲染为可点击收起／展开的折叠小节。
+- **配图与双联图**：
+  - 单张图：`![图注说明](../../assets/blog/xxx/pic.jpg)`，会自动生成 `#04.1` 帧号并支持点击进入暗房灯箱放大。
+  - 双图并排（Diptych）：在同一段落内连续写两张图片（中间不空行），会自动并排成双联对比画幅。
 
-说明文字填写图片实际内容。图片自动适配手机，点击可放大，按 Esc 或点击关闭可退出。
-已经用 Markdown 链接包裹的图片保留原来的链接行为。
+---
 
-## 带图注的 MDX
+## 2. 日常手记（`src/content/notes/`）
 
-文章使用 `.mdx` 扩展名，frontmatter 与 Markdown 相同。在 frontmatter 后写：
+适合不想起标题的三两句日常记录、训练体感或零散备忘：
 
-```mdx
-import BlogFigure from '../../components/BlogFigure.astro';
-import squat from '../../assets/blog/training/squat.jpg';
+1. 复制 `src/content/notes/_template.md`，重命名为不带 `_` 的文件名（如 `2026-12-05-note.md`）。
+2. 只需填写 `date: "2026-12-05"`，下方直接写正文即可，在 `/blog/notes/` 流式直接展开，并自动接入 `Ctrl + K` 全文检索。
 
-<BlogFigure src={squat} alt="深蹲动作侧视图" caption="记录拍摄日期或图片来源。" />
-```
+---
 
-`alt` 必填；图注可选。图片由 Astro 处理，默认延迟加载。
-外部图床图片也可用标准 Markdown 链接，但依赖外站可用性，本地图片更适合长期归档。
+## 3. 「酱料女皇」每周学厨记录（`src/content/blog/`）
 
-不需要另建上传后台：保存图片、写 Markdown，然后在网站目录运行 `npm run build`，提交并推送后由 Vercel 发布。
+专为厨房实战防忘设计（桌面端左栏固定备料与碗汁、手机端支持**一键屏幕常亮防息屏**与**点击高亮当前步骤**）：
+
+1. 学完一道新菜后，复制 `src/content/blog/_template-酱料女皇.md`，重命名为菜名（去掉开头的 `_`，如 `番茄滑蛋盖饭.md`）。
+2. 在 frontmatter 填写：
+   - `tags: ["酱料女皇"]`
+   - `cookTime`、`cookware`、`tip`（耗时、锅具、一句话核心要领）
+   - `ingredients` 与 `sauce`：按 `"名称 | 用量"` 格式逐行填写（如 `"生抽 | 1.5 勺"`）
+   - `review`：做完后随手记一句火候或咸淡复盘
+3. 正文用 `## 00 开火前准备`、`## 01 第一步`、`## 02 第二步` 分段书写，页面会自动将其转换为可点击标记进度的步骤卡，并按时间顺序编号为 `EP.01`、`EP.02`。
+
+---
+
+## 4. NOW 页面（`src/content/now/index.md`）
+
+目前默认留空（页面仅展示待曝光虚线框）。后续想记录近况时，直接打开 `src/content/now/index.md` 写入正文（可选填写 `updated: "2026-12-01"`），页面即自动切换为正式排版。

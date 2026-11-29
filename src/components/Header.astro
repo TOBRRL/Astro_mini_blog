@@ -1,17 +1,37 @@
 ---
 const pathname = Astro.url.pathname;
+const isHomeSection = pathname === "/blog" || pathname === "/blog/";
+const isNotesSection = pathname.startsWith("/blog/notes");
 const isTagsSection = pathname.startsWith("/blog/tags");
-const isPostsSection = pathname.startsWith("/blog") && !isTagsSection;
+const isNowSection = pathname.startsWith("/blog/now");
 ---
 
 <div class="folio-ruler" aria-hidden="true"></div>
 <div class="folio-shell" style="padding-bottom: 0;">
   <header class="folio-header">
-    <a class="folio-brand" href="/blog/">ACCIRE / BLOG</a>
+    <a
+      class:list={["folio-brand", { "is-home": isHomeSection }]}
+      href="/blog/"
+      aria-label="返回博客首页"
+    >
+      <span>ACCIRE</span><span class="folio-brand-dot" aria-hidden="true">.</span>
+    </a>
     <nav class="folio-nav" aria-label="博客导航">
-      <a href="/blog/" aria-current={isPostsSection ? "page" : undefined}>文章</a>
-      <a href="/blog/tags/" aria-current={isTagsSection ? "page" : undefined}>标签</a>
-      <a href="/blog/rss.xml">RSS</a>
+      <a href="/blog/notes/" aria-current={isNotesSection ? "page" : undefined}>NOTES</a>
+      <a href="/blog/tags/" aria-current={isTagsSection ? "page" : undefined}>TAGS</a>
+      <a href="/blog/now/" aria-current={isNowSection ? "page" : undefined}>NOW</a>
+      <button
+        type="button"
+        class="folio-icon-btn"
+        data-search-open
+        aria-label="全文搜索 (Ctrl+K)"
+        title="全文搜索 (Ctrl+K)"
+      >
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5" />
+          <path d="M13.2 13.2L17.2 17.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+        </svg>
+      </button>
       <button
         type="button"
         class="folio-theme-btn"
@@ -28,11 +48,97 @@ const isPostsSection = pathname.startsWith("/blog") && !isTagsSection;
   </header>
 </div>
 
+{/* Static Offline Search Modal (Ctrl/Cmd + K or click magnifier) */}
+<dialog class="search-modal" data-search-dialog aria-label="站内全文搜索">
+  <div class="search-panel">
+    <div class="search-input-row">
+      <svg class="search-input-icon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+        <circle cx="8.8" cy="8.8" r="5.8" stroke="currentColor" stroke-width="1.5" />
+        <path d="M13.2 13.2L17.2 17.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="square" />
+      </svg>
+      <input
+        type="text"
+        class="search-input"
+        data-search-input
+        placeholder="检索文章、菜谱配料或手记…"
+        autocomplete="off"
+        spellcheck="false"
+      />
+      <button type="button" class="search-esc-btn" data-search-close aria-label="关闭搜索">
+        ESC
+      </button>
+    </div>
+
+    <ul class="search-results" data-search-results role="listbox"></ul>
+
+    <footer class="search-foot">
+      <span>↑↓ 选择条目</span>
+      <span aria-hidden="true">·</span>
+      <span>Enter 打开</span>
+      <span aria-hidden="true">·</span>
+      <span>Ctrl + K 随时唤起</span>
+    </footer>
+  </div>
+</dialog>
+
 <script is:inline>
   (function () {
-    function bindThemeButtons() {
-      var btns = document.querySelectorAll("[data-theme-toggle]");
-      btns.forEach(function (btn) {
+    var searchIndexCache = null;
+    var activeIdx = 0;
+    var currentMatches = [];
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function highlightText(text, terms) {
+      if (!terms.length) return escapeHtml(text);
+      var pattern = terms
+        .map(function (t) {
+          return t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        })
+        .join("|");
+      var re = new RegExp("(" + pattern + ")", "gi");
+      return escapeHtml(text).replace(re, "<mark>$1</mark>");
+    }
+
+    function buildSnippet(content, terms) {
+      if (!content) return "";
+      if (!terms.length) {
+        return escapeHtml(content.slice(0, 68)) + (content.length > 68 ? "…" : "");
+      }
+      var lower = content.toLowerCase();
+      var pos = -1;
+      for (var i = 0; i < terms.length; i++) {
+        pos = lower.indexOf(terms[i].toLowerCase());
+        if (pos !== -1) break;
+      }
+      if (pos === -1) pos = 0;
+      var start = Math.max(0, pos - 22);
+      var end = Math.min(content.length, start + 72);
+      var slice = (start > 0 ? "…" : "") + content.slice(start, end) + (end < content.length ? "…" : "");
+      return highlightText(slice, terms);
+    }
+
+    async function loadSearchIndex() {
+      if (searchIndexCache) return searchIndexCache;
+      try {
+        var res = await fetch("/blog/search-index.json");
+        if (!res.ok) return [];
+        searchIndexCache = await res.json();
+        return searchIndexCache;
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function bindHeaderControls() {
+      // 1. Theme toggle
+      document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
         if (btn.dataset.bound === "1") return;
         btn.dataset.bound = "1";
         btn.addEventListener("click", function () {
@@ -45,8 +151,177 @@ const isPostsSection = pathname.startsWith("/blog") && !isTagsSection;
           if (meta) meta.setAttribute("content", nextDark ? "#10100F" : "#F5F3EF");
         });
       });
+
+      // 2. Search modal
+      var dialog = document.querySelector("[data-search-dialog]");
+      var input = document.querySelector("[data-search-input]");
+      var listEl = document.querySelector("[data-search-results]");
+      var closeBtn = document.querySelector("[data-search-close]");
+      if (!dialog || !input || !listEl) return;
+
+      function updateSelectionUI() {
+        var rows = listEl.querySelectorAll("li[data-idx]");
+        rows.forEach(function (li, i) {
+          var sel = i === activeIdx;
+          li.classList.toggle("is-selected", sel);
+          if (sel) li.scrollIntoView({ block: "nearest" });
+        });
+      }
+
+      function renderResults(query, items) {
+        var terms = query
+          .trim()
+          .split(/\s+/)
+          .filter(Boolean);
+
+        if (!terms.length) {
+          currentMatches = items.slice(0, 6);
+        } else {
+          currentMatches = items
+            .map(function (item) {
+              var hayTitle = (item.title + " " + item.category + " " + item.code).toLowerCase();
+              var hayBody = (item.content || "").toLowerCase();
+              var score = 0;
+              for (var i = 0; i < terms.length; i++) {
+                var t = terms[i].toLowerCase();
+                var inTitle = hayTitle.indexOf(t) !== -1;
+                var inBody = hayBody.indexOf(t) !== -1;
+                if (!inTitle && !inBody) return null;
+                if (inTitle) score += 10;
+                if (inBody) score += 3;
+              }
+              return { item: item, score: score };
+            })
+            .filter(Boolean)
+            .sort(function (a, b) {
+              return b.score - a.score;
+            })
+            .slice(0, 8)
+            .map(function (r) {
+              return r.item;
+            });
+        }
+
+        activeIdx = 0;
+        if (!currentMatches.length) {
+          listEl.innerHTML = '<li class="search-empty">未找到匹配内容</li>';
+          return;
+        }
+
+        listEl.innerHTML = currentMatches
+          .map(function (it, idx) {
+            return (
+              '<li data-idx="' +
+              idx +
+              '" class="' +
+              (idx === 0 ? "is-selected" : "") +
+              '">' +
+              '<a href="' +
+              escapeHtml(it.url) +
+              '" class="search-item-link">' +
+              '<div class="search-item-top">' +
+              '<span class="search-item-code">' +
+              escapeHtml(it.code) +
+              "</span>" +
+              '<span class="search-item-title">' +
+              highlightText(it.title, terms) +
+              "</span>" +
+              '<span class="search-item-cat">' +
+              escapeHtml(it.category) +
+              "</span>" +
+              "</div>" +
+              '<p class="search-item-snip">' +
+              buildSnippet(it.content, terms) +
+              "</p>" +
+              "</a>" +
+              "</li>"
+            );
+          })
+          .join("");
+
+        listEl.querySelectorAll("li[data-idx]").forEach(function (li) {
+          li.addEventListener("mouseenter", function () {
+            activeIdx = Number(li.getAttribute("data-idx") || 0);
+            updateSelectionUI();
+          });
+          li.addEventListener("click", function () {
+            dialog.close();
+          });
+        });
+      }
+
+      async function openSearch() {
+        if (!dialog.open) dialog.showModal();
+        input.focus();
+        input.select();
+        var data = await loadSearchIndex();
+        renderResults(input.value, data);
+      }
+
+      document.querySelectorAll("[data-search-open]").forEach(function (btn) {
+        if (btn.dataset.bound === "1") return;
+        btn.dataset.bound = "1";
+        btn.addEventListener("click", openSearch);
+      });
+
+      if (dialog.dataset.bound !== "1") {
+        dialog.dataset.bound = "1";
+        input.addEventListener("input", async function () {
+          var data = await loadSearchIndex();
+          renderResults(input.value, data);
+        });
+
+        input.addEventListener("keydown", function (e) {
+          if (e.key === "ArrowDown") {
+            e.preventDefault();
+            if (currentMatches.length) {
+              activeIdx = (activeIdx + 1) % currentMatches.length;
+              updateSelectionUI();
+            }
+          } else if (e.key === "ArrowUp") {
+            e.preventDefault();
+            if (currentMatches.length) {
+              activeIdx = (activeIdx - 1 + currentMatches.length) % currentMatches.length;
+              updateSelectionUI();
+            }
+          } else if (e.key === "Enter") {
+            if (currentMatches[activeIdx]) {
+              e.preventDefault();
+              var targetUrl = currentMatches[activeIdx].url;
+              dialog.close();
+              window.location.href = targetUrl;
+            }
+          }
+        });
+
+        if (closeBtn) {
+          closeBtn.addEventListener("click", function () {
+            dialog.close();
+          });
+        }
+
+        dialog.addEventListener("click", function (e) {
+          if (e.target === dialog) dialog.close();
+        });
+      }
+
+      if (!window.__accireSearchKeyBound) {
+        window.__accireSearchKeyBound = true;
+        window.addEventListener("keydown", function (e) {
+          if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+            e.preventDefault();
+            var dlg = document.querySelector("[data-search-dialog]");
+            if (dlg && dlg.open) {
+              dlg.close();
+            } else {
+              openSearch();
+            }
+          }
+        });
+      }
     }
-    bindThemeButtons();
-    document.addEventListener("astro:page-load", bindThemeButtons);
+
+    bindHeaderControls();
+    document.addEventListener("astro:page-load", bindHeaderControls);
   })();
 </script>

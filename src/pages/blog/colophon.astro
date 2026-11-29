@@ -1,0 +1,33 @@
+---
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout title="版记 · ACCIRE" description="关于本站的构建与归档说明。">
+  <div class="folio-article-grid">
+    <aside class="folio-article-rail" aria-label="版记信息">
+      <div class="folio-article-rail-sticky">
+        <div class="folio-article-meta">
+          <span class="meta-frame">#00</span>
+          <span class="meta-date">ACCIRE · POS</span>
+        </div>
+      </div>
+    </aside>
+
+    <main class="folio-article-main">
+      <div class="folio-article-measure">
+        <header class="folio-article-head">
+          <h1 class="folio-article-title">版记</h1>
+        </header>
+
+        <article class="folio-prose">
+          <p>
+            本站是 <strong>ACCIRE · Personal OS</strong> 的个人生活与知识记录模块，仅用于留存日常训练总结、工具备忘、学厨步骤与零散手记。
+          </p>
+          <p>
+            视觉采用底片接触印相（Contact Sheet）画册版式，支持暖石日间模式与暗房夜间模式切换；所有文稿以本地纯文本 Markdown 长期保存，通过 Astro 静态构建发布，无第三方统计与追踪脚本。
+          </p>
+        </article>
+      </div>
+    </main>
+  </div>
+</Layout>

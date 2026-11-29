@@ -1,0 +1,70 @@
+---
+import { render } from "astro:content";
+import ArticleImages from "../../../components/ArticleImages.astro";
+import Layout from "../../../layouts/Layout.astro";
+import {
+  formatShortDate,
+  formatYearMonth,
+  getPublishedNotes,
+} from "../../../lib/folio";
+
+const notes = await getPublishedNotes();
+const renderedNotes = await Promise.all(
+  notes.map(async (note, index) => {
+    const { Content } = await render(note);
+    const num = notes.length - index;
+    return {
+      note,
+      Content,
+      code: `N.${String(num).padStart(2, "0")}`,
+      ym: formatYearMonth(note.data.date),
+      shortDate: formatShortDate(note.data.date),
+    };
+  }),
+);
+---
+
+<Layout title="NOTES · ACCIRE" description="零散日常切片与随手备忘。">
+  <main class="folio-ledger" aria-label="手记">
+    {
+      renderedNotes.map((item, index) => {
+        const prevYm = index > 0 ? renderedNotes[index - 1].ym : null;
+        const showYm = item.ym !== prevYm;
+
+        return (
+          <div class="folio-row" id={`note-${item.note.id}`}>
+            <div class="folio-row-rail">
+              {showYm ? (
+                <div class="folio-year-mark">
+                  <span class="folio-year-num">{item.ym}</span>
+                  <span class="folio-year-bar" aria-hidden="true" />
+                </div>
+              ) : (
+                <span aria-hidden="true" />
+              )}
+              <div class="folio-exposure">
+                <span class="folio-frame-no">{item.code}</span>
+                <time class="folio-short-date" datetime={item.note.data.date.toISOString()}>
+                  {item.shortDate}
+                </time>
+                <time class="notes-mob-date" datetime={item.note.data.date.toISOString()}>
+                  {item.shortDate}
+                </time>
+              </div>
+            </div>
+
+            <div class="folio-plate-wrap">
+              <article class="notes-plate">
+                <div class="folio-prose">
+                  <item.Content />
+                </div>
+              </article>
+            </div>
+          </div>
+        );
+      })
+    }
+  </main>
+
+  <ArticleImages frameNumber="#N" />
+</Layout>

@@ -1,13 +1,12 @@
 ---
-import { getCollection } from "astro:content";
 import TagsLayout from "../../../layouts/TagsLayout.astro";
-import { formatShortDate, sortPostsDesc } from "../../../lib/folio";
+import { formatShortDate, getPublishedPosts } from "../../../lib/folio";
 import { blogTags } from "../../../tags";
 
-const posts = sortPostsDesc(await getCollection("blog"));
+const posts = await getPublishedPosts();
 ---
 
-<TagsLayout title="标签 · ACCIRE / BLOG" description="按标签索引文章：健身、杂学、酱料女皇。">
+<TagsLayout title="TAGS · ACCIRE" description="按标签索引文章：健身、杂学、酱料女皇。">
   <main class="tags-folio" aria-label="标签">
     <div class="tags-catalog">
       {

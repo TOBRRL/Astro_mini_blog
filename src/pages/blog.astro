@@ -1,16 +1,17 @@
 ---
-import { getCollection } from "astro:content";
 import Layout from "../layouts/Layout.astro";
 import {
+  buildEpisodeMap,
   buildFrameNumberMap,
   formatFullDate,
   formatShortDate,
   formatYear,
-  sortPostsDesc,
+  getPublishedPosts,
 } from "../lib/folio";
 
-const posts = sortPostsDesc(await getCollection("blog"));
+const posts = await getPublishedPosts();
 const frameMap = buildFrameNumberMap(posts);
+const epMap = buildEpisodeMap(posts);
 ---
 
 <Layout>
@@ -20,7 +21,10 @@ const frameMap = buildFrameNumberMap(posts);
         const year = formatYear(post.data.date);
         const prevYear = index > 0 ? formatYear(posts[index - 1].data.date) : null;
         const showYear = year !== prevYear;
-        const frameNo = frameMap.get(post.id) ?? "#01";
+        const isRecipe = post.data.tags.includes("酱料女皇");
+        const frameNo = isRecipe
+          ? (epMap.get(post.id) ?? "EP.01")
+          : (frameMap.get(post.id) ?? "#01");
         const shortDate = formatShortDate(post.data.date);
         const fullDate = formatFullDate(post.data.date);
         const tags = post.data.tags ?? [];

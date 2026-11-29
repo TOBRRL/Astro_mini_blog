@@ -1,9 +1,10 @@
-import type { CollectionEntry } from "astro:content";
+import { type CollectionEntry, getCollection } from "astro:content";
 
 export type BlogEntry = CollectionEntry<"blog">;
+export type NoteEntry = CollectionEntry<"notes">;
 
 /**
- * Extract calendar { year, month, day } safely for both ISO "YYYY-MM-DD" (UTC midnight)
+ * Extract calendar { y, m, d } safely for both ISO "YYYY-MM-DD" (UTC midnight)
  * and natural date strings like "Apr 15 2026" (local midnight) across all timezones.
  */
 function dateParts(date: Date): { y: number; m: string; d: string } {
@@ -17,9 +18,6 @@ function dateParts(date: Date): { y: number; m: string; d: string } {
   return { y, m, d };
 }
 
-/**
- * Sort blog posts newest-first with deterministic tie-breaker.
- */
 export function sortPostsDesc(posts: BlogEntry[]): BlogEntry[] {
   return [...posts].sort((a, b) => {
     const ka = formatFullDate(a.data.date);
@@ -29,6 +27,27 @@ export function sortPostsDesc(posts: BlogEntry[]): BlogEntry[] {
     if (diff !== 0) return diff;
     return a.id.localeCompare(b.id, "zh-CN");
   });
+}
+
+export async function getPublishedPosts(): Promise<BlogEntry[]> {
+  const all = await getCollection("blog", ({ data }) => !data.draft);
+  return sortPostsDesc(all);
+}
+
+export function sortNotesDesc(notes: NoteEntry[]): NoteEntry[] {
+  return [...notes].sort((a, b) => {
+    const ka = formatFullDate(a.data.date);
+    const kb = formatFullDate(b.data.date);
+    if (ka !== kb) return kb.localeCompare(ka);
+    const diff = b.data.date.valueOf() - a.data.date.valueOf();
+    if (diff !== 0) return diff;
+    return b.id.localeCompare(a.id, "zh-CN");
+  });
+}
+
+export async function getPublishedNotes(): Promise<NoteEntry[]> {
+  const all = await getCollection("notes", ({ data }) => !data.draft);
+  return sortNotesDesc(all);
 }
 
 /**
@@ -45,6 +64,33 @@ export function buildFrameNumberMap(posts: BlogEntry[]): Map<string, string> {
   return map;
 }
 
+/**
+ * Build a map from post.id to episode code (EP.01 .. EP.XX) for 「酱料女皇」 recipes.
+ */
+export function buildEpisodeMap(posts: BlogEntry[]): Map<string, string> {
+  const recipes = sortPostsDesc(posts.filter((p) => p.data.tags.includes("酱料女皇")));
+  const total = recipes.length;
+  const map = new Map<string, string>();
+  recipes.forEach((post, index) => {
+    const num = total - index;
+    const autoEp = `EP.${String(num).padStart(2, "0")}`;
+    map.set(post.id, post.data.episode || autoEp);
+  });
+  return map;
+}
+
+/**
+ * Parse "生抽 | 1.5 勺" into { name: "生抽", amount: "1.5 勺" }.
+ */
+export function parseIngredientLine(line: string): { name: string; amount: string } {
+  const idx = line.indexOf("|");
+  if (idx === -1) return { name: line.trim(), amount: "" };
+  return {
+    name: line.slice(0, idx).trim(),
+    amount: line.slice(idx + 1).trim(),
+  };
+}
+
 export function formatFullDate(date: Date): string {
   const { y, m, d } = dateParts(date);
   return `${y}.${m}.${d}`;
@@ -53,6 +99,11 @@ export function formatFullDate(date: Date): string {
 export function formatShortDate(date: Date): string {
   const { m, d } = dateParts(date);
   return `${m}.${d}`;
+}
+
+export function formatYearMonth(date: Date): string {
+  const { y, m } = dateParts(date);
+  return `${y}.${m}`;
 }
 
 export function formatYear(date: Date): string {
