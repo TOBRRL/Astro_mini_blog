@@ -36,14 +36,17 @@ updated: "2026-11-29"
 ### 2022
 - 小丑 | Todd Phillips | tt7286456
 - 釜山行 | 延尚昊 | tt5700672
+- 误杀瞒天记 | Nishikant Kamat | tt4430212
 - 我不是药神 | 文牧野 | tt7362036
 - 楚门的世界 | Peter Weir | tt0120382
 
 ### 2023
+- 奥本海默 | Christopher Nolan | tt15398776
 - 致命魔术 | Christopher Nolan | tt0482571
 - 禁闭岛 | Martin Scorsese | tt1130884
 - 盗梦空间 | Christopher Nolan | tt1375666
 - 肖申克的救赎 | Frank Darabont | tt0111161
+- 流浪地球2 | 郭帆 | tt13539646
 
 ### 2024
 - 通往夏天的隧道，再见的出口 | 田口智久
@@ -51,6 +54,7 @@ updated: "2026-11-29"
 - 重生 | 马浴柯
 - 异形：夺命舰 | 费德·阿尔瓦雷兹
 - 爆裂鼓手 | Damien Chazelle | tt2582802
+- 因果报应 | Nithilan Saminathan | tt26548265
 - 寄生虫 | 奉俊昊 | tt6751668
 - 蝙蝠侠：黑暗骑士崛起 | Christopher Nolan | tt1345836
 - 蝙蝠侠：黑暗骑士 | Christopher Nolan | tt0468569
@@ -64,6 +68,7 @@ updated: "2026-11-29"
 - 幽灵公主 | 宫崎骏
 - 大风杀 | 张琪
 - 捕风追影 | 杨子
+- F1 | Joseph Kosinski | tt16311594
 - 731 | 赵林山
 - 震耳欲聋 | 万力
 - 惊天魔盗团3 | 鲁本·弗雷斯彻
@@ -71,6 +76,7 @@ updated: "2026-11-29"
 - 搏击俱乐部 | David Fincher | tt0137523
 
 ### 2026
+- 挽救计划 | Phil Lord / Christopher Miller | tt12042730
 - 记忆碎片 | 克里斯托弗·诺兰
 - 八仙！ | 牟正洋
 - 欢迎来龙餐馆 | 文牧野
