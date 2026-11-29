@@ -27,5 +27,70 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
     <div class="folio-shell">
       <slot />
     </div>
+
+    {
+      !isHomePage && (
+        <button
+          type="button"
+          class="folio-backtop"
+          data-backtop
+          aria-label="回到页面顶部"
+        >
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path
+              d="M8 13.2V3M8 3L3.6 7.4M8 3L12.4 7.4"
+              stroke="currentColor"
+              stroke-width="1.7"
+              stroke-linecap="square"
+            />
+          </svg>
+          <span class="backtop-label">顶部</span>
+        </button>
+      )
+    }
+
+    <script is:inline>
+      (function () {
+        function bindGlobalBackTop() {
+          var backBtn = document.querySelector("[data-backtop]");
+          var railBtn = document.querySelector("[data-rail-backtop]");
+
+          function goTop() {
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }
+
+          if (backBtn && backBtn.dataset.bound !== "1") {
+            backBtn.dataset.bound = "1";
+            backBtn.addEventListener("click", goTop);
+          }
+
+          if (railBtn && railBtn.dataset.bound !== "1") {
+            railBtn.dataset.bound = "1";
+            railBtn.addEventListener("click", goTop);
+          }
+
+          document.querySelectorAll("[data-scroll-top]").forEach(function (b) {
+            if (b.dataset.bound === "1") return;
+            b.dataset.bound = "1";
+            b.addEventListener("click", goTop);
+          });
+
+          function syncVisibility() {
+            var scrolled = window.scrollY > 280;
+            if (backBtn) backBtn.classList.toggle("is-visible", scrolled);
+            if (railBtn) railBtn.classList.toggle("is-visible", scrolled);
+          }
+
+          syncVisibility();
+          if (!window.__accireScrollTopBound) {
+            window.__accireScrollTopBound = true;
+            window.addEventListener("scroll", syncVisibility, { passive: true });
+          }
+        }
+
+        bindGlobalBackTop();
+        document.addEventListener("astro:page-load", bindGlobalBackTop);
+      })();
+    </script>
   </body>
 </html>

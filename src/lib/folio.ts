@@ -91,6 +91,38 @@ export function parseIngredientLine(line: string): { name: string; amount: strin
   };
 }
 
+/**
+ * Merge preset tags (preserving pinned order & 0-count tags like 酱料女皇)
+ * with any new tags discovered dynamically in published posts.
+ */
+export function collectAllTags(
+  posts: BlogEntry[],
+  presetNames: readonly string[],
+): { name: string; count: number }[] {
+  const counts = new Map<string, number>();
+  for (const name of presetNames) {
+    counts.set(name, 0);
+  }
+  for (const post of posts) {
+    for (const t of post.data.tags ?? []) {
+      counts.set(t, (counts.get(t) ?? 0) + 1);
+    }
+  }
+
+  const presetSet = new Set(presetNames);
+  const presetItems = presetNames.map((name) => ({
+    name,
+    count: counts.get(name) ?? 0,
+  }));
+
+  const extraItems = Array.from(counts.entries())
+    .filter(([name]) => !presetSet.has(name))
+    .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], "zh-CN"))
+    .map(([name, count]) => ({ name, count }));
+
+  return [...presetItems, ...extraItems];
+}
+
 export function formatFullDate(date: Date): string {
   const { y, m, d } = dateParts(date);
   return `${y}.${m}.${d}`;

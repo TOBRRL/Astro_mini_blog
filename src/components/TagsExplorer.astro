@@ -1,0 +1,656 @@
+---
+import {
+  buildEpisodeMap,
+  buildFrameNumberMap,
+  collectAllTags,
+  formatShortDate,
+  formatYear,
+  getPublishedPosts,
+} from "../lib/folio";
+import { blogTags } from "../tags";
+
+interface Props {
+  activeTag?: string | null;
+}
+
+const { activeTag = null } = Astro.props;
+
+const posts = await getPublishedPosts();
+const frameMap = buildFrameNumberMap(posts);
+const epMap = buildEpisodeMap(posts);
+const presetNames = blogTags.map((t) => t.name);
+const allTagStats = collectAllTags(posts, presetNames);
+
+// Group posts by year (descending)
+const yearGroupsMap = new Map<string, typeof posts>();
+for (const post of posts) {
+  const yr = formatYear(post.data.date);
+  if (!yearGroupsMap.has(yr)) yearGroupsMap.set(yr, []);
+  yearGroupsMap.get(yr)!.push(post);
+}
+const yearGroups = Array.from(yearGroupsMap.entries());
+
+const currentSelection = activeTag ?? "__all__";
+const initialFilteredTotal =
+  currentSelection === "__all__"
+    ? posts.length
+    : posts.filter((p) => (p.data.tags ?? []).includes(currentSelection)).length;
+---
+
+<main class="tags-a-shell" data-tags-explorer data-initial-tag={currentSelection}>
+  {/* Mobile Top 2-Column Compact Taxonomy Matrix (< 768px) */}
+  <nav class="tags-mob-matrix" aria-label="标签筛选">
+    <a
+      href="/blog/tags/"
+      class:list={["tags-mob-cell", { "is-active": currentSelection === "__all__" }]}
+      data-tag-btn="__all__"
+    >
+      <span class="cell-name">全部文章</span>
+      <span class="cell-cnt">{String(posts.length).padStart(2, "0")}</span>
+    </a>
+    {
+      allTagStats.map((tag) => {
+        const isAct = currentSelection === tag.name;
+        const isZero = tag.count === 0;
+        return (
+          <a
+            href={`/blog/tags/${tag.name}/`}
+            class:list={["tags-mob-cell", { "is-active": isAct, "is-zero": isZero }]}
+            data-tag-btn={tag.name}
+          >
+            <span class="cell-name">{tag.name}</span>
+            <span class="cell-cnt">{String(tag.count).padStart(2, "0")}</span>
+          </a>
+        );
+      })
+    }
+  </nav>
+
+  <div class="tags-a-grid">
+    {/* PC Sticky Left Taxonomy Cabinet (>= 768px) */}
+    <aside class="tags-a-cabinet" aria-label="标签目录">
+      <div class="tags-a-cabinet-sticky">
+        <a
+          href="/blog/tags/"
+          class:list={["tags-cab-item", { "is-active": currentSelection === "__all__" }]}
+          data-tag-btn="__all__"
+        >
+          <span class="cab-name">全部文章</span>
+          <span class="cab-cnt">{String(posts.length).padStart(2, "0")}</span>
+        </a>
+
+        {
+          allTagStats.map((tag) => {
+            const isAct = currentSelection === tag.name;
+            const isZero = tag.count === 0;
+            return (
+              <a
+                href={`/blog/tags/${tag.name}/`}
+                class:list={["tags-cab-item", { "is-active": isAct, "is-zero": isZero }]}
+                data-tag-btn={tag.name}
+              >
+                <span class="cab-name">{tag.name}</span>
+                <span class="cab-cnt">{String(tag.count).padStart(2, "0")}</span>
+              </a>
+            );
+          })
+        }
+      </div>
+    </aside>
+
+    {/* Right High-Density Year-Grouped Archive Ledger */}
+    <section class="tags-a-ledger" aria-live="polite">
+      <div data-tags-nonempty style={initialFilteredTotal === 0 ? "display:none;" : undefined}>
+        {
+          yearGroups.map(([year, yrPosts]) => {
+            const initialYrMatches =
+              currentSelection === "__all__"
+                ? yrPosts.length
+                : yrPosts.filter((p) => (p.data.tags ?? []).includes(currentSelection)).length;
+
+            return (
+              <div
+                class="tags-year-group"
+                data-year-group={year}
+                style={initialYrMatches === 0 ? "display:none;" : undefined}
+              >
+                <header class="tags-year-head">
+                  <span class="tags-year-num">{year}</span>
+                  <span class="tags-year-count" data-year-count>
+                    {initialYrMatches} 篇
+                  </span>
+                </header>
+
+                <ul class="tags-compact-list">
+                  {yrPosts.map((post) => {
+                    const postTags = post.data.tags ?? [];
+                    const isRecipe = postTags.includes("酱料女皇");
+                    const code = isRecipe
+                      ? (epMap.get(post.id) ?? "EP.01")
+                      : (frameMap.get(post.id) ?? "#01");
+                    const shortDate = formatShortDate(post.data.date);
+                    const matchesInitial =
+                      currentSelection === "__all__" || postTags.includes(currentSelection);
+                    const recipeMeta = isRecipe
+                      ? [post.data.cookTime, post.data.cookware].filter(Boolean).join(" · ")
+                      : "";
+
+                    return (
+                      <li
+                        class="tags-compact-row"
+                        data-post-tags={JSON.stringify(postTags)}
+                        style={!matchesInitial ? "display:none;" : undefined}
+                      >
+                        <a class="tags-compact-link" href={`/blog/${post.id}/`}>
+                          <span class="tc-code">{code}</span>
+                          <span class="tc-main">
+                            <span class="tc-title">{post.data.title}</span>
+                            {recipeMeta && <span class="tc-sub">{recipeMeta}</span>}
+                          </span>
+                          <span class="tc-right">
+                            <span
+                              class="tc-tags"
+                              data-row-tags
+                              style={
+                                currentSelection !== "__all__" && postTags.length <= 1
+                                  ? "display:none;"
+                                  : undefined
+                              }
+                            >
+                              {postTags.map((t) => (
+                                <span class="tc-chip">{t}</span>
+                              ))}
+                            </span>
+                            <time class="tc-date" datetime={post.data.date.toISOString()}>
+                              {shortDate}
+                            </time>
+                          </span>
+                        </a>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            );
+          })
+        }
+      </div>
+
+      {/* Empty State for 0-Post Tags (e.g. 酱料女皇 00) */}
+      <div
+        class="tags-a-empty"
+        data-tags-empty
+        style={initialFilteredTotal > 0 ? "display:none;" : undefined}
+      >
+        <span class="tags-a-empty-dash">—</span>
+        <div class="tags-a-empty-frame">
+          <span data-tags-empty-hint>
+            {currentSelection === "酱料女皇"
+              ? "EP.01   ·   留给第一道学做的新菜……"
+              : "该标签下暂无文章"}
+          </span>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+  const setupTagsExplorer = () => {
+    const root = document.querySelector<HTMLElement>("[data-tags-explorer]");
+    if (!root || root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+
+    const buttons = Array.from(root.querySelectorAll<HTMLAnchorElement>("[data-tag-btn]"));
+    const yearGroups = Array.from(root.querySelectorAll<HTMLElement>("[data-year-group]"));
+    const nonEmptyWrap = root.querySelector<HTMLElement>("[data-tags-nonempty]");
+    const emptyWrap = root.querySelector<HTMLElement>("[data-tags-empty]");
+    const emptyHint = root.querySelector<HTMLElement>("[data-tags-empty-hint]");
+
+    const applyFilter = (tagKey: string, pushUrl = true) => {
+      // 1. Sync active state on both PC cabinet & Mobile matrix buttons
+      buttons.forEach((btn) => {
+        const isAct = btn.dataset.tagBtn === tagKey;
+        btn.classList.toggle("is-active", isAct);
+        if (isAct) {
+          btn.setAttribute("aria-current", "page");
+        } else {
+          btn.removeAttribute("aria-current");
+        }
+      });
+
+      // 2. Filter rows and update year counts
+      let totalVisible = 0;
+      yearGroups.forEach((group) => {
+        const rows = Array.from(group.querySelectorAll<HTMLElement>(".tags-compact-row"));
+        let yrVisible = 0;
+
+        rows.forEach((row) => {
+          const rowTags: string[] = JSON.parse(row.dataset.postTags || "[]");
+          const show = tagKey === "__all__" || rowTags.includes(tagKey);
+          row.style.display = show ? "" : "none";
+          if (show) {
+            yrVisible++;
+            totalVisible++;
+          }
+          const chipWrap = row.querySelector<HTMLElement>("[data-row-tags]");
+          if (chipWrap) {
+            chipWrap.style.display =
+              tagKey === "__all__" || rowTags.length > 1 ? "" : "none";
+          }
+        });
+
+        group.style.display = yrVisible > 0 ? "" : "none";
+        const countEl = group.querySelector<HTMLElement>("[data-year-count]");
+        if (countEl) countEl.textContent = `${yrVisible} 篇`;
+      });
+
+      // 3. Toggle empty state
+      if (nonEmptyWrap && emptyWrap) {
+        nonEmptyWrap.style.display = totalVisible > 0 ? "" : "none";
+        emptyWrap.style.display = totalVisible === 0 ? "" : "none";
+        if (emptyHint && totalVisible === 0) {
+          emptyHint.textContent =
+            tagKey === "酱料女皇"
+              ? "EP.01   ·   留给第一道学做的新菜……"
+              : "该标签下暂无文章";
+        }
+      }
+
+      // 4. Sync browser address bar without page reload
+      if (pushUrl) {
+        const nextUrl =
+          tagKey === "__all__"
+            ? "/blog/tags/"
+            : `/blog/tags/${encodeURIComponent(tagKey)}/`;
+        if (window.location.pathname !== nextUrl) {
+          window.history.replaceState(null, "", nextUrl);
+        }
+      }
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        const key = btn.dataset.tagBtn || "__all__";
+        applyFilter(key, true);
+      });
+    });
+  };
+
+  setupTagsExplorer();
+  document.addEventListener("astro:page-load", setupTagsExplorer);
+</script>
+
+<style>
+  .tags-a-shell {
+    padding-top: 24px;
+  }
+
+  .tags-mob-matrix {
+    display: none;
+  }
+
+  .tags-a-grid {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    min-height: 420px;
+  }
+
+  /* PC Left Sticky Taxonomy Cabinet */
+  .tags-a-cabinet {
+    position: relative;
+    border-right: 1px solid var(--folio-rule);
+    padding: 4px 20px 32px 28px;
+  }
+
+  .tags-a-cabinet::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    background-image: var(--sprocket-svg);
+    background-repeat: repeat-y;
+    background-position: left 4px;
+    pointer-events: none;
+  }
+
+  .tags-a-cabinet-sticky {
+    position: sticky;
+    top: 28px;
+    max-height: calc(100svh - 56px);
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .tags-cab-item {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 11px 12px 11px 14px;
+    border-bottom: 1px solid var(--folio-rule-soft);
+    text-decoration: none;
+    color: var(--folio-body);
+    transition:
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+
+  .tags-cab-item.is-zero {
+    color: var(--folio-faint);
+  }
+
+  @media (hover: hover) {
+    .tags-cab-item:hover {
+      background-color: var(--folio-quote-bg);
+      color: var(--folio-ink);
+    }
+  }
+
+  .tags-cab-item.is-active {
+    background-color: var(--folio-surface-hover);
+    color: var(--folio-ink);
+    box-shadow: inset 3px 0 0 var(--folio-bronze);
+  }
+
+  .cab-name {
+    font-family: var(--folio-sans);
+    font-size: 0.92rem;
+    font-weight: 460;
+    line-height: 1.35;
+  }
+
+  .tags-cab-item.is-active .cab-name {
+    font-weight: 600;
+  }
+
+  .cab-cnt {
+    font-family: var(--folio-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--folio-muted);
+    flex-shrink: 0;
+  }
+
+  .tags-cab-item.is-active .cab-cnt {
+    color: var(--folio-bronze);
+  }
+
+  .tags-cab-item.is-zero:not(.is-active) .cab-cnt {
+    color: var(--folio-faint);
+  }
+
+  /* Right High-Density Year-Grouped Archive Ledger */
+  .tags-a-ledger {
+    padding: 4px 0 24px 44px;
+    min-width: 0;
+  }
+
+  .tags-year-group {
+    margin-bottom: 36px;
+  }
+
+  .tags-year-group:last-child {
+    margin-bottom: 0;
+  }
+
+  .tags-year-head {
+    position: relative;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 12px 0 12px;
+    border-top: 1.5px solid var(--folio-ink);
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .tags-year-head::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -1.5px;
+    width: 34px;
+    height: 3px;
+    background-color: var(--folio-bronze);
+  }
+
+  .tags-year-num {
+    font-family: var(--folio-mono);
+    font-size: 1.08rem;
+    font-weight: 600;
+    color: var(--folio-ink);
+  }
+
+  .tags-year-count {
+    font-family: var(--folio-sans);
+    font-size: 0.8rem;
+    color: var(--folio-muted);
+  }
+
+  .tags-compact-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tags-compact-row {
+    border-bottom: 1px solid var(--folio-rule-soft);
+  }
+
+  .tags-compact-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 14px 12px;
+    margin: 0 -12px;
+    text-decoration: none;
+    transition: background-color 0.16s ease;
+  }
+
+  @media (hover: hover) {
+    .tags-compact-link:hover {
+      background-color: var(--folio-surface-hover);
+    }
+  }
+
+  .tc-code {
+    font-family: var(--folio-mono);
+    font-size: 0.84rem;
+    font-weight: 600;
+    color: var(--folio-bronze);
+    width: 48px;
+    flex-shrink: 0;
+  }
+
+  .tc-main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .tc-title {
+    font-family: var(--folio-serif);
+    font-size: 1.15rem;
+    font-weight: 580;
+    line-height: 1.38;
+    color: var(--folio-ink);
+  }
+
+  .tc-sub {
+    font-family: var(--folio-sans);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+  }
+
+  .tc-right {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-shrink: 0;
+  }
+
+  .tc-tags {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tc-chip {
+    padding: 1px 8px;
+    border: 1px solid var(--folio-rule);
+    font-family: var(--folio-sans);
+    font-size: 0.74rem;
+    color: var(--folio-muted);
+  }
+
+  .tc-date {
+    font-family: var(--folio-mono);
+    font-size: 0.82rem;
+    color: var(--folio-muted);
+    min-width: 42px;
+    text-align: right;
+  }
+
+  .tags-a-empty {
+    max-width: 520px;
+    padding-top: 6px;
+  }
+
+  .tags-a-empty-dash {
+    display: block;
+    font-family: var(--folio-serif);
+    font-size: 1.45rem;
+    color: var(--folio-faint);
+    margin-bottom: 14px;
+  }
+
+  .tags-a-empty-frame {
+    min-height: 108px;
+    border: 1px dashed var(--folio-rule);
+    display: flex;
+    align-items: center;
+    padding: 0 22px;
+    font-family: var(--folio-serif);
+    font-size: 0.96rem;
+    color: var(--folio-faint);
+  }
+
+  /* Mobile Reorganization (< 768px): Top 2-Col Index Matrix + Compact List Below */
+  @media (max-width: 767px) {
+    .tags-a-shell {
+      padding-top: 16px;
+    }
+
+    .tags-mob-matrix {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .tags-mob-cell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 13px;
+      background-color: var(--folio-quote-bg);
+      border: 1px solid var(--folio-rule);
+      text-decoration: none;
+      color: var(--folio-ink);
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .tags-mob-cell.is-zero {
+      color: var(--folio-faint);
+    }
+
+    .tags-mob-cell.is-active {
+      background-color: var(--folio-ink);
+      border-color: var(--folio-ink);
+      color: var(--folio-bg);
+    }
+
+    .tags-mob-cell.is-active::before {
+      content: "";
+      position: absolute;
+      left: -1px;
+      top: -1px;
+      width: 24px;
+      height: 3px;
+      background-color: var(--folio-bronze);
+    }
+
+    .cell-name {
+      font-family: var(--folio-sans);
+      font-size: 0.86rem;
+      font-weight: 520;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tags-mob-cell.is-active .cell-name {
+      font-weight: 600;
+    }
+
+    .cell-cnt {
+      font-family: var(--folio-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--folio-bronze);
+      flex-shrink: 0;
+    }
+
+    .tags-mob-cell.is-zero:not(.is-active) .cell-cnt {
+      color: var(--folio-faint);
+    }
+
+    .tags-a-grid {
+      display: block;
+      min-height: 0;
+    }
+
+    .tags-a-cabinet {
+      display: none;
+    }
+
+    .tags-a-ledger {
+      padding: 0;
+    }
+
+    .tags-compact-link {
+      padding: 13px 4px;
+      margin: 0;
+      gap: 10px;
+    }
+
+    .tc-code {
+      width: 42px;
+      font-size: 0.78rem;
+    }
+
+    .tc-title {
+      font-size: 1.04rem;
+    }
+
+    .tc-tags {
+      display: none !important;
+    }
+
+    .tc-date {
+      font-size: 0.78rem;
+    }
+  }
+</style>

@@ -1875,37 +1875,89 @@ summary:focus-visible {
 }
 
 /* ==========================================================================
-   Article Back-to-Top Control (.folio-backtop) & /now Empty State
+   Ergonomic Back-to-Top System:
+   - PC (>= 900px): Native Left-Rail Action + Comfortable Right-Column Button
+   - Mobile (< 900px): Large 46px High-Contrast Thumb Pill (Safe-Area Aware)
    ========================================================================== */
 
-.folio-backtop {
-  position: fixed;
-  right: max(22px, calc((100vw - 1180px) / 2 + 36px));
-  bottom: 30px;
-  z-index: 30;
+.folio-rail-backtop {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 8px 12px;
+  gap: 8px;
+  align-self: flex-start;
+  margin-top: 4px;
+  padding: 8px 14px 8px 12px;
   border: 1px solid var(--folio-rule);
-  border-radius: 0;
-  background-color: var(--folio-bg);
+  background-color: transparent;
   color: var(--folio-muted);
-  font-family: var(--folio-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
+  font-family: var(--folio-sans);
+  font-size: 0.82rem;
   cursor: pointer;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(8px);
+  transform: translateY(4px);
+  pointer-events: none;
+  transition:
+    opacity 0.2s ease,
+    visibility 0.2s ease,
+    transform 0.2s ease,
+    background-color 0.16s ease,
+    color 0.16s ease,
+    border-color 0.16s ease;
+}
+
+.folio-rail-backtop.is-visible {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+@media (hover: hover) {
+  .folio-rail-backtop:hover {
+    background-color: var(--folio-surface-hover);
+    border-color: var(--folio-bronze);
+    color: var(--folio-ink);
+  }
+}
+
+.folio-backtop {
+  position: fixed;
+  right: max(28px, calc((100vw - 1180px) / 2 + 36px));
+  bottom: 36px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--folio-rule);
+  border-radius: 0;
+  background-color: var(--folio-quote-bg);
+  color: var(--folio-ink);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+  font-family: var(--folio-sans);
+  font-size: 0.84rem;
+  font-weight: 550;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(10px);
   pointer-events: none;
   transition:
     opacity 0.22s ease,
     visibility 0.22s ease,
     transform 0.22s ease,
     background-color 0.18s ease,
-    color 0.18s ease,
     border-color 0.18s ease;
+}
+
+.dark .folio-backtop {
+  background-color: #201f1c;
+  border-color: #46423a;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
 }
 
 .folio-backtop::before {
@@ -1913,8 +1965,8 @@ summary:focus-visible {
   position: absolute;
   left: -1px;
   top: -1px;
-  width: 16px;
-  height: 2.5px;
+  width: 20px;
+  height: 3px;
   background-color: var(--folio-bronze);
   transition: width 0.22s ease;
 }
@@ -1926,10 +1978,13 @@ summary:focus-visible {
   pointer-events: auto;
 }
 
+.folio-backtop:active {
+  transform: scale(0.96);
+}
+
 @media (hover: hover) {
   .folio-backtop:hover {
     background-color: var(--folio-surface-hover);
-    color: var(--folio-ink);
     border-color: var(--folio-bronze);
   }
   .folio-backtop:hover::before {
@@ -1938,8 +1993,9 @@ summary:focus-visible {
 }
 
 .folio-backtop svg {
-  width: 13px;
-  height: 13px;
+  width: 15px;
+  height: 15px;
+  color: var(--folio-bronze);
   flex-shrink: 0;
 }
 
@@ -1950,7 +2006,7 @@ summary:focus-visible {
 }
 
 .folio-foot-topbtn {
-  padding: 0;
+  padding: 4px 2px;
   border: 0;
   background: transparent;
   font-family: var(--folio-sans);
@@ -1964,13 +2020,36 @@ summary:focus-visible {
   color: var(--folio-ink);
 }
 
-@media (max-width: 767px) {
-  .folio-backtop {
-    right: 16px;
-    bottom: 20px;
-    padding: 9px 10px;
+@media (max-width: 899px) {
+  .folio-shell {
+    padding-bottom: 96px;
   }
-  .folio-backtop .backtop-label {
-    display: none;
+
+  /* High-contrast, large thumb-friendly 46px button on mobile */
+  .folio-backtop {
+    right: 18px;
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    min-height: 46px;
+    min-width: 88px;
+    padding: 0 16px;
+    background-color: #1e1d1b;
+    border-color: #1e1d1b;
+    color: #f5f3ef;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+    font-size: 0.86rem;
+    font-weight: 600;
+  }
+
+  .folio-backtop svg {
+    width: 16px;
+    height: 16px;
+    color: #c4a06a;
+  }
+
+  .dark .folio-backtop {
+    background-color: #262420;
+    border-color: #565046;
+    color: #ebe7df;
+    box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
   }
 }

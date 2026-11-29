@@ -193,6 +193,16 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
             )
           )
         }
+
+        <button
+          type="button"
+          class="folio-rail-backtop"
+          data-rail-backtop
+          aria-label="回到顶部"
+        >
+          <span aria-hidden="true">↑</span>
+          <span>回到顶部</span>
+        </button>
       </div>
     </aside>
 
@@ -320,25 +330,6 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
       </div>
     </main>
   </div>
-
-  {/* Floating Contact-Stamp Back-to-Top Button (auto-appears on scroll) */}
-  <button
-    type="button"
-    class="folio-backtop"
-    data-backtop
-    aria-label="回到页面顶部"
-    title="回到顶部"
-  >
-    <svg viewBox="0 0 16 16" fill="none" aria-hidden="true">
-      <path
-        d="M8 13.5V2.8M8 2.8L3.5 7.3M8 2.8L12.5 7.3"
-        stroke="currentColor"
-        stroke-width="1.5"
-        stroke-linecap="square"
-      />
-    </svg>
-    <span class="backtop-label">TOP</span>
-  </button>
 
   <ArticleImages frameNumber={frameNo} />
 </Layout>
@@ -533,30 +524,7 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
       targets.forEach((el) => observer.observe(el));
     }
 
-    // 5. Back-to-Top floating stamp & footer button
-    const backTopBtn = document.querySelector<HTMLButtonElement>("[data-backtop]");
-    const scrollToTop = () => {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    };
-
-    if (backTopBtn && backTopBtn.dataset.bound !== "1") {
-      backTopBtn.dataset.bound = "1";
-      backTopBtn.addEventListener("click", scrollToTop);
-
-      const syncBackTop = () => {
-        backTopBtn.classList.toggle("is-visible", window.scrollY > 260);
-      };
-      syncBackTop();
-      window.addEventListener("scroll", syncBackTop, { passive: true });
-    }
-
-    document.querySelectorAll<HTMLButtonElement>("[data-scroll-top]").forEach((btn) => {
-      if (btn.dataset.bound === "1") return;
-      btn.dataset.bound = "1";
-      btn.addEventListener("click", scrollToTop);
-    });
-
-    // 6. Screen Wake Lock for Mobile Kitchen Mode ("☀ 屏幕常亮")
+    // 5. Screen Wake Lock for Mobile Kitchen Mode ("☀ 屏幕常亮")
     const wakeBtn = document.querySelector<HTMLButtonElement>("[data-wakelock-btn]");
     if (wakeBtn && wakeBtn.dataset.bound !== "1") {
       wakeBtn.dataset.bound = "1";
