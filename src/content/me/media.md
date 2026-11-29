@@ -43,7 +43,7 @@ updated: "2026-11-29"
 - 头号玩家 | Steven Spielberg | tt1677720
 - 流浪地球 | 郭帆 | tt7605074
 - 八佰 | 管虎 | tt7294150
-- 鬼灭之刃：无限列车篇 | 外崎春雄 | tt11032374
+- 九层妖塔 | 陆川 | tt4819498
 - 心灵奇旅 | Pete Docter | tt2948372
 
 ### 2021
@@ -63,7 +63,7 @@ updated: "2026-11-29"
 - 移动迷宫2 | Wes Ball | tt4046784
 - 明日边缘 | Doug Liman | tt1631867
 - 超体 | Luc Besson | tt2872732
-- 九层妖塔 | 陆川 | tt4819498
+- 鬼灭之刃：无限列车篇 | 外崎春雄 | tt11032374
 - 长津湖 | 陈凯歌 / 徐克 / 林超贤 | tt13462900
 - 星际穿越 | Christopher Nolan | tt0816692
 
@@ -118,7 +118,7 @@ updated: "2026-11-29"
 - 转生大作战 | 井上圭介
 - 重生 | 马浴柯
 - 异形：夺命舰 | 费德·阿尔瓦雷兹
-- 伊甸园 | Ron Howard | tt23149780
+- 某种物质 | Coralie Fargeat | tt17526714
 - 爆裂鼓手 | Damien Chazelle | tt2582802
 - 因果报应 | Nithilan Saminathan | tt26548265
 - 寄生虫 | 奉俊昊 | tt6751668
@@ -132,12 +132,12 @@ updated: "2026-11-29"
 - 黄海 | 罗泓轸 | tt1230385
 - 唐探1900 | 陈思诚 / 戴墨
 - 哪吒之魔童闹海 | 饺子
-- 某种物质 | Coralie Fargeat | tt17526714
 - 幽灵公主 | 宫崎骏
 - 大风杀 | 张琪
 - 碟中谍8：最终清算 | Christopher McQuarrie | tt9603208
 - F1 | Joseph Kosinski | tt16311594
 - 捕风追影 | 杨子
+- 伊甸园 | Ron Howard | tt23149780
 - 死神来了：血脉诅咒 | Zach Lipovsky / Adam Stein | tt9619824
 - 731 | 赵林山
 - 震耳欲聋 | 万力
