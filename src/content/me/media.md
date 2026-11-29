@@ -44,12 +44,12 @@ updated: "2026-11-29"
 - 楚门的世界 | Peter Weir | tt0120382
 
 ### 2023
-- 奥本海默 | Christopher Nolan | tt15398776
+- 流浪地球2 | 郭帆 | tt13539646
 - 致命魔术 | Christopher Nolan | tt0482571
 - 禁闭岛 | Martin Scorsese | tt1130884
 - 盗梦空间 | Christopher Nolan | tt1375666
 - 肖申克的救赎 | Frank Darabont | tt0111161
-- 流浪地球2 | 郭帆 | tt13539646
+- 奥本海默 | Christopher Nolan | tt15398776
 
 ### 2024
 - 出租车司机 | Martin Scorsese | tt0075314
@@ -67,7 +67,7 @@ updated: "2026-11-29"
 - 敦刻尔克 | Christopher Nolan | tt5013056
 
 ### 2025
-- 疯狂动物城2 | Jared Bush / Byron Howard | tt26443597
+- 黄海 | 罗泓轸 | tt1230385
 - 唐探1900 | 陈思诚 / 戴墨
 - 哪吒之魔童闹海 | 饺子
 - 幽灵公主 | 宫崎骏
@@ -79,7 +79,7 @@ updated: "2026-11-29"
 - 惊天魔盗团3 | 鲁本·弗雷斯彻
 - 杀人回忆 | 奉俊昊 | tt0353969
 - 搏击俱乐部 | David Fincher | tt0137523
-- 黄海 | 罗泓轸 | tt1230385
+- 疯狂动物城2 | Jared Bush / Byron Howard | tt26443597
 
 ### 2026
 - 挽救计划 | Phil Lord / Christopher Miller | tt12042730
