@@ -199,18 +199,18 @@ updated: "2026-11-29"
 - 节奏医生 | 7th Beat Games | 774181
 - 东方夜雀食堂 | 二色幽紫蝶 | 1584090
 - 脑叶公司 | ProjectMoon | 568220
+- 最终幻想14 | Square Enix | 39210
 
 ### 2023
-- 最终幻想14 | Square Enix | 39210
 - 烟火 | Shiying Studio | 1288310
 - 八方旅人2 | Square Enix | 1971650
 - 僵尸毁灭工程 | The Indie Stone | 108600
 - 土豆兄弟 | Blobfish | 1942280
 - 荒野大镖客2 | Rockstar Games | 1174180
 - 渔帆暗涌 | Black Salt Games | 1562430
+- 女神异闻录5 皇家版 | ATLUS | 1687950
 
 ### 2024
-- 女神异闻录5 皇家版 | ATLUS | 1687950
 - 女神异闻录3 Reload | ATLUS | 2161700
 - 阴暗森林 | Acid Wizard Studio | 274520
 - 艾尔登法环 | FromSoftware | 1245620
