@@ -211,6 +211,7 @@ updated: "2026-11-29"
 
 ### 2024
 - 女神异闻录5 皇家版 | ATLUS | 1687950
+- 女神异闻录3 Reload | ATLUS | 2161700
 - 阴暗森林 | Acid Wizard Studio | 274520
 - 艾尔登法环 | FromSoftware | 1245620
 - 极乐迪斯科 | ZA/UM | 632470
