@@ -94,7 +94,8 @@ async function main() {
     const title = mdLink ? mdLink[1].trim() : rawFirst;
     if (!title || title.startsWith("待补充")) continue;
 
-    const explicitImg = parts[3] || "";
+    const hasAmountCol = parts.length >= 5 || /^[¥￥]/.test(parts[2] || "");
+    const explicitImg = hasAmountCol ? (parts[4] || "") : (parts[3] || "");
     if (explicitImg) continue;
 
     if (cache[title]) continue;

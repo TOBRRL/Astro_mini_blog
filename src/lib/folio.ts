@@ -499,12 +499,14 @@ export interface GoodsPart {
   role: string;
   model: string;
   date: string;
+  amount: string;
 }
 
 export interface GoodsItem {
   title: string;
   url: string;
-  price: string;
+  date: string;
+  amount: string;
   note: string;
   image: string;
   parts: GoodsPart[];
@@ -517,9 +519,10 @@ export interface GoodsGroup {
 
 /**
  * Parse `src/content/me/uses.md` in `immmmm.com/goods/` showcase format:
- * `- 物品名(或 [物品名](https://...)) | 购买日期 | 一句话体验短评 | 商品图网址(可填 -)`
+ * `- 物品名(或 [物品名](https://...)) | 购买日期 | 购买金额 | 一句话体验短评 | 商品图网址(可填 -)`
+ * (Also supports 4-col format without amount: `- 物品名 | 购买日期 | 短评 | 商品图网址`)
  * Optional nested 2-space indented bullets define composite sub-components:
- * `  - 部件名 | 型号/说明 | 购买日期(可省)`
+ * `  - 部件名 | 型号/说明 | 购买日期(可省) | 购买金额(可省)`
  */
 export function parseGoodsMarkdown(
   rawBody = "",
@@ -555,8 +558,9 @@ export function parseGoodsMarkdown(
       const role = sp[0] || "";
       const model = sp[1] || "";
       const date = sp[2] || "";
+      const amount = sp[3] || "";
       if (role || model) {
-        lastItem.parts.push({ role, model, date });
+        lastItem.parts.push({ role, model, date, amount });
       }
       continue;
     }
@@ -581,12 +585,14 @@ export function parseGoodsMarkdown(
     const title = mdLink ? mdLink[1].trim() : rawFirst;
     const url = mdLink ? mdLink[2].trim() : "";
 
-    const price = parts[1] || "";
-    const note = parts[2] || "";
-    const rawImg = parts[3] || "";
+    const date = parts[1] || "";
+    const hasAmountCol = parts.length >= 5 || /^[¥￥]/.test(parts[2] || "");
+    const amount = hasAmountCol ? (parts[2] || "") : "";
+    const note = hasAmountCol ? (parts[3] || "") : (parts[2] || "");
+    const rawImg = hasAmountCol ? (parts[4] || "") : (parts[3] || "");
     const image = rawImg ? resolveCoverPath(rawImg) : (goodsCache[title] || "");
 
-    lastItem = { title, url, price, note, image, parts: [] };
+    lastItem = { title, url, date, amount, note, image, parts: [] };
     current.items.push(lastItem);
   }
 

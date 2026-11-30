@@ -63,17 +63,18 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
             <article
               class:list={["goods-card", { "is-composite": isComposite }]}
               data-goods-cat={group.category}
-              data-composite={isComposite ? JSON.stringify({
+              data-goods-detail={JSON.stringify({
                 title: it.title,
-                date: it.price,
+                date: it.date,
+                amount: it.amount,
                 note: it.note,
                 image: it.image,
                 category: group.category,
                 parts: it.parts,
-              }) : undefined}
-              tabindex={isComposite ? 0 : undefined}
-              role={isComposite ? "button" : undefined}
-              aria-label={isComposite ? `查看 ${it.title} 的构成部件（共 ${it.parts.length} 项）` : undefined}
+              })}
+              tabindex="0"
+              role="button"
+              aria-label={`查看 ${it.title} 详情`}
             >
               <div class="goods-stage">
                 <div class="goods-fallback" aria-hidden={Boolean(it.image)}>
@@ -97,7 +98,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
 
               <div class="goods-body">
                 <div class="goods-meta-row">
-                  {it.price && <span class="goods-price">{it.price}</span>}
+                  {it.date && <span class="goods-date">{it.date}</span>}
                   {isComposite && (
                     <span class="goods-comp-badge">组合 · {it.parts.length} 件</span>
                   )}
@@ -115,8 +116,6 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
                     <span>{it.title}</span>
                   )}
                 </h2>
-
-                {it.note && <p class="goods-note">{it.note}</p>}
               </div>
             </article>
           );
@@ -125,8 +124,8 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     }
   </div>
 
-  {/* Composite Item Breakdown Modal */}
-  <dialog class="goods-modal" data-goods-modal aria-label="组合器物构成明细">
+  {/* Item Detail & Composite Breakdown Modal */}
+  <dialog class="goods-modal" data-goods-modal aria-label="器物详情">
     <div class="gm-inner">
       <button type="button" class="gm-close" data-gm-close aria-label="关闭">
         ×
@@ -139,16 +138,33 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
         <div class="gm-head-info">
           <div class="gm-kicker" data-gm-kicker></div>
           <h2 class="gm-title" data-gm-title></h2>
-          <p class="gm-note" data-gm-note></p>
         </div>
       </div>
 
-      <div class="gm-parts-head">
-        <span>组成部件</span>
-        <span class="gm-parts-cnt" data-gm-cnt></span>
+      <div class="gm-stats" data-gm-stats>
+        <div class="gm-stat" data-gm-amount-wrap>
+          <span class="gm-stat-label">购买金额</span>
+          <span class="gm-stat-value is-amount" data-gm-amount></span>
+        </div>
+        <div class="gm-stat" data-gm-date-wrap>
+          <span class="gm-stat-label">购入日期</span>
+          <span class="gm-stat-value" data-gm-date></span>
+        </div>
       </div>
 
-      <ul class="gm-parts-list" data-gm-list></ul>
+      <div class="gm-note-box" data-gm-note-wrap>
+        <div class="gm-section-label">说明</div>
+        <p class="gm-note" data-gm-note></p>
+      </div>
+
+      <div class="gm-parts-wrap" data-gm-parts-wrap hidden>
+        <div class="gm-parts-head">
+          <span>组成部件</span>
+          <span class="gm-parts-cnt" data-gm-cnt></span>
+        </div>
+
+        <ul class="gm-parts-list" data-gm-list></ul>
+      </div>
     </div>
   </dialog>
 </section>
@@ -182,38 +198,69 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
       });
     });
 
-    // Composite breakdown modal
+    // Item detail modal (for all items, plus composite breakdown when parts exist)
     const modal = root.querySelector<HTMLDialogElement>("[data-goods-modal]");
     const closeBtn = root.querySelector<HTMLButtonElement>("[data-gm-close]");
     const imgWrap = root.querySelector<HTMLElement>("[data-gm-thumb-wrap]");
     const imgEl = root.querySelector<HTMLImageElement>("[data-gm-img]");
     const kickerEl = root.querySelector<HTMLElement>("[data-gm-kicker]");
     const titleEl = root.querySelector<HTMLElement>("[data-gm-title]");
+    const statsEl = root.querySelector<HTMLElement>("[data-gm-stats]");
+    const amountWrap = root.querySelector<HTMLElement>("[data-gm-amount-wrap]");
+    const amountEl = root.querySelector<HTMLElement>("[data-gm-amount]");
+    const dateWrap = root.querySelector<HTMLElement>("[data-gm-date-wrap]");
+    const dateEl = root.querySelector<HTMLElement>("[data-gm-date]");
+    const noteWrap = root.querySelector<HTMLElement>("[data-gm-note-wrap]");
     const noteEl = root.querySelector<HTMLElement>("[data-gm-note]");
+    const partsWrap = root.querySelector<HTMLElement>("[data-gm-parts-wrap]");
     const cntEl = root.querySelector<HTMLElement>("[data-gm-cnt]");
     const listEl = root.querySelector<HTMLUListElement>("[data-gm-list]");
 
-    const openComposite = (card: HTMLElement) => {
-      const raw = card.dataset.composite;
+    const formatAmount = (raw: string) => {
+      const s = (raw || "").trim();
+      if (!s) return "";
+      const m = s.match(/^([¥￥])?(\d+(?:\.\d+)?)$/);
+      if (!m) return s;
+      const num = Number(m[2]);
+      if (!Number.isFinite(num)) return s;
+      return `¥${num.toLocaleString("en-US")}`;
+    };
+
+    const openDetail = (card: HTMLElement) => {
+      const raw = card.dataset.goodsDetail;
       if (!raw || !modal || !listEl) return;
       try {
         const data = JSON.parse(raw) as {
           title: string;
           date: string;
+          amount: string;
           note: string;
           image: string;
           category: string;
-          parts: { role: string; model: string; date: string }[];
+          parts: { role: string; model: string; date: string; amount: string }[];
         };
 
-        if (kickerEl) {
-          kickerEl.textContent = [data.category, data.date].filter(Boolean).join(" · ");
-        }
+        if (kickerEl) kickerEl.textContent = data.category || "";
         if (titleEl) titleEl.textContent = data.title;
-        if (noteEl) {
-          noteEl.textContent = data.note || "";
-          noteEl.hidden = !data.note;
+
+        const formattedAmount = formatAmount(data.amount);
+        if (amountEl && amountWrap) {
+          amountEl.textContent = formattedAmount;
+          amountWrap.hidden = !formattedAmount;
         }
+        if (dateEl && dateWrap) {
+          dateEl.textContent = data.date || "";
+          dateWrap.hidden = !data.date;
+        }
+        if (statsEl) {
+          statsEl.hidden = !formattedAmount && !data.date;
+        }
+
+        if (noteEl && noteWrap) {
+          noteEl.textContent = data.note || "";
+          noteWrap.hidden = !data.note;
+        }
+
         if (imgEl && imgWrap) {
           if (data.image) {
             imgEl.src = data.image;
@@ -223,43 +270,56 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
             imgWrap.hidden = true;
           }
         }
-        if (cntEl) cntEl.textContent = `共 ${data.parts.length} 项`;
 
-        listEl.innerHTML = "";
-        data.parts.forEach((p) => {
-          const li = document.createElement("li");
-          li.className = "gm-part-row";
+        const parts = Array.isArray(data.parts) ? data.parts : [];
+        if (partsWrap && cntEl) {
+          if (parts.length > 0) {
+            partsWrap.hidden = false;
+            cntEl.textContent = `共 ${parts.length} 项`;
+            listEl.innerHTML = "";
+            parts.forEach((p) => {
+              const li = document.createElement("li");
+              li.className = "gm-part-row";
 
-          const role = document.createElement("span");
-          role.className = "gm-part-role";
-          role.textContent = p.role;
+              const role = document.createElement("span");
+              role.className = "gm-part-role";
+              role.textContent = p.role;
 
-          const model = document.createElement("span");
-          model.className = "gm-part-model";
-          model.textContent = p.model;
+              const model = document.createElement("span");
+              model.className = "gm-part-model";
+              model.textContent = p.model;
 
-          const date = document.createElement("span");
-          date.className = "gm-part-date";
-          date.textContent = p.date;
+              const date = document.createElement("span");
+              date.className = "gm-part-date";
+              date.textContent = p.date;
 
-          li.append(role, model, date);
-          listEl.appendChild(li);
-        });
+              const amt = document.createElement("span");
+              amt.className = "gm-part-amount";
+              amt.textContent = formatAmount(p.amount);
+
+              li.append(role, model, date, amt);
+              listEl.appendChild(li);
+            });
+          } else {
+            partsWrap.hidden = true;
+            listEl.innerHTML = "";
+          }
+        }
 
         modal.showModal();
       } catch {}
     };
 
     cards.forEach((card) => {
-      if (!card.dataset.composite) return;
+      if (!card.dataset.goodsDetail) return;
       card.addEventListener("click", (e) => {
         if ((e.target as HTMLElement)?.closest("a")) return;
-        openComposite(card);
+        openDetail(card);
       });
       card.addEventListener("keydown", (e) => {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
-          openComposite(card);
+          openDetail(card);
         }
       });
     });
@@ -381,11 +441,8 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     padding: 16px 16px 18px;
     border: 1px solid var(--folio-rule);
     background-color: var(--folio-quote-bg);
-    transition: border-color 0.18s ease;
-  }
-
-  .goods-card.is-composite {
     cursor: pointer;
+    transition: border-color 0.18s ease;
   }
 
   @media (hover: hover) {
@@ -468,7 +525,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     gap: 8px;
   }
 
-  .goods-price {
+  .goods-date {
     font-family: var(--folio-mono);
     font-size: 0.76rem;
     line-height: 1.4;
@@ -513,22 +570,14 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     color: var(--folio-bronze);
   }
 
-  .goods-note {
-    margin: 4px 0 0;
-    font-family: var(--folio-sans);
-    font-size: 0.81rem;
-    line-height: 1.52;
-    color: var(--folio-muted);
-  }
-
-  /* ---- 组合器物构成明细弹窗 ---- */
+  /* ---- 器物详情弹窗 ---- */
   .goods-modal {
     padding: 0;
     border: 1px solid var(--folio-bronze);
     background-color: var(--folio-bg);
     color: var(--folio-ink);
-    width: min(520px, calc(100vw - 32px));
-    max-height: min(80vh, 640px);
+    width: min(560px, calc(100vw - 32px));
+    max-height: min(82vh, 680px);
     margin: auto;
     box-shadow: 0 20px 56px rgba(0, 0, 0, 0.22);
     overflow: hidden;
@@ -542,7 +591,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
   .gm-inner {
     position: relative;
     padding: 22px 24px 24px;
-    max-height: min(80vh, 640px);
+    max-height: min(82vh, 680px);
     overflow-y: auto;
   }
 
@@ -611,25 +660,85 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
   }
 
   .gm-title {
-    margin: 3px 0 0;
+    margin: 4px 0 0;
     font-family: var(--folio-serif);
-    font-size: 1.15rem;
+    font-size: 1.18rem;
     font-weight: 600;
     color: var(--folio-ink);
   }
 
-  .gm-note {
-    margin: 4px 0 0;
-    font-size: 0.8rem;
+  .gm-stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+    padding: 12px 14px;
+    border: 1px solid var(--folio-rule);
+    background-color: var(--folio-quote-bg);
+  }
+
+  .gm-stats[hidden],
+  .gm-stat[hidden] {
+    display: none;
+  }
+
+  .gm-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .gm-stat-label {
+    font-family: var(--folio-sans);
+    font-size: 0.72rem;
     color: var(--folio-muted);
   }
 
-  .gm-note[hidden] {
+  .gm-stat-value {
+    font-family: var(--folio-mono);
+    font-size: 0.98rem;
+    font-weight: 500;
+    color: var(--folio-ink);
+  }
+
+  .gm-stat-value.is-amount {
+    font-weight: 650;
+    color: var(--folio-bronze);
+  }
+
+  .gm-note-box {
+    margin-top: 14px;
+  }
+
+  .gm-note-box[hidden] {
+    display: none;
+  }
+
+  .gm-section-label {
+    font-family: var(--folio-sans);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--folio-bronze);
+    margin-bottom: 5px;
+  }
+
+  .gm-note {
+    margin: 0;
+    font-family: var(--folio-sans);
+    font-size: 0.86rem;
+    line-height: 1.62;
+    color: var(--folio-ink);
+  }
+
+  .gm-parts-wrap {
+    margin-top: 18px;
+  }
+
+  .gm-parts-wrap[hidden] {
     display: none;
   }
 
   .gm-parts-head {
-    margin-top: 18px;
     padding-bottom: 8px;
     border-bottom: 1px solid var(--folio-rule);
     display: flex;
@@ -655,7 +764,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
 
   :global(.gm-part-row) {
     display: grid;
-    grid-template-columns: 78px minmax(0, 1fr) auto;
+    grid-template-columns: 74px minmax(0, 1fr) auto 64px;
     align-items: baseline;
     gap: 10px;
     padding: 9px 2px;
@@ -679,6 +788,14 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     font-family: var(--folio-mono);
     font-size: 0.74rem;
     color: var(--folio-muted);
+    white-space: nowrap;
+  }
+
+  :global(.gm-part-amount) {
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-ink);
+    text-align: right;
     white-space: nowrap;
   }
 
@@ -708,8 +825,13 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
       font-size: 0.9rem;
     }
 
-    .goods-note {
-      font-size: 0.76rem;
+    :global(.gm-part-row) {
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+      gap: 6px;
+    }
+
+    :global(.gm-part-date) {
+      display: none;
     }
   }
 </style>
