@@ -1,6 +1,6 @@
 ---
 interface Props {
-  active: "now" | "media" | "uses" | "links";
+  active: "now" | "media" | "uses" | "links" | "about";
 }
 
 const { active } = Astro.props;
@@ -10,6 +10,7 @@ const navItems = [
   { key: "media", label: "媒体", href: "/blog/me/media/" },
   { key: "uses", label: "器物", href: "/blog/me/uses/" },
   { key: "links", label: "书签", href: "/blog/me/links/" },
+  { key: "about", label: "关于", href: "/blog/me/about/" },
 ] as const;
 ---
 

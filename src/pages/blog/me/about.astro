@@ -1,0 +1,81 @@
+---
+import { getEntry, render } from "astro:content";
+import MeShell from "../../../components/MeShell.astro";
+import Layout from "../../../layouts/Layout.astro";
+import { formatFullDate } from "../../../lib/folio";
+
+const entry = await getEntry("me", "about");
+const rendered = entry ? await render(entry) : null;
+const updatedStr = entry?.data.updated ? formatFullDate(entry.data.updated) : null;
+---
+
+<Layout
+  title="关于 · ME · ACCIRE"
+  description={entry?.data.description ?? "关于 Accire 与本站。"}
+>
+  <MeShell active="about">
+    <div class="me-about-wrap">
+      <header class="me-about-head">
+        <div>
+          <h1 class="me-about-title">{entry?.data.title ?? "关于"}</h1>
+          {entry?.data.subtitle && <p class="me-about-sub">{entry.data.subtitle}</p>}
+        </div>
+        {updatedStr && <span class="me-about-date">UPDATED {updatedStr}</span>}
+      </header>
+
+      {
+        rendered && (
+          <article class="folio-prose me-about-prose">
+            <rendered.Content />
+          </article>
+        )
+      }
+    </div>
+  </MeShell>
+</Layout>
+
+<style>
+  .me-about-wrap {
+    max-width: 660px;
+  }
+
+  .me-about-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-bottom: 14px;
+    margin-bottom: 24px;
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .me-about-title {
+    margin: 0;
+    font-family: var(--folio-serif);
+    font-size: 1.65rem;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    color: var(--folio-ink);
+  }
+
+  .me-about-sub {
+    margin: 6px 0 0;
+    font-family: var(--folio-sans);
+    font-size: 0.85rem;
+    color: var(--folio-muted);
+  }
+
+  .me-about-date {
+    flex-shrink: 0;
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+  }
+
+  @media (max-width: 640px) {
+    .me-about-title {
+      font-size: 1.42rem;
+    }
+  }
+</style>

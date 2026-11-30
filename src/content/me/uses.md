@@ -35,13 +35,13 @@ updated: "2026-11-30"
 - 塔塔次方 DP104 | 2026.06.01 | ¥1001 | 书房主力全配列机械键盘 | https://cdn.shopify.com/s/files/1/0698/2195/6162/files/e456d7df4fab18dd18251d583b285faf_08aedede-0a03-4313-9656-1da82163be99.png?v=1788406886&width=600
   - 键盘本体 | 塔塔次方 DP104 | 2026.06.01 | ¥969
   - 定位板 | 炸虾粒 FR4 定位板 | 2026.06.21 | ¥32
-- 飞智八爪鱼 4 | 2025.01.07 | ¥500 | 书房主力力反馈精英无线手柄 | https://portal-shop.com/upload/iblock/8da/12jgq154mmw9znm1bj61dagxhxrxtw3z.png
+- 飞智八爪鱼 4 | 2025.01.07 | ¥500 | 书房主力力反馈精英无线手柄 | https://www.techyin.com/cdn/shop/files/Product-Apex4-kv-0.jpg?v=1722680303&width=800
 - 仁魔魔鲸 V4 鼠标 | 2025.11.18 | ¥329 | 白色款，书房日常主力无线鼠标 | https://cdn.hstatic.net/products/200000637319/image_-_2025-11-19t121441.864_d40edaab05fe4ab6a9a858b63194dd9e_master.png
 - 飞利浦 SHP9500 | 2023.04.03 | ¥411 | 开放式大耳常青树 | https://static1.xdaimages.com/wordpress/wp-content/uploads/2023/02/philips-shp9500-hifi-stereo-headphones.png
   - 耳机本体 | 飞利浦 SHP9500 | 2023.04.03 | ¥329
   - 蓝牙接收器 | 飞傲 FiiO BTR11 | 2025.12.06 | ¥82
 - 米家屏幕挂灯 1S | 2023.04.09 | ¥219 | 书房桌面夜间阅读与工作照明 | https://i01.appmifile.com/v1/MI_18455B3E4DA706226CF7535A58E875F0267/pms_1614131604.39257575.png
-- 华硕 PN51 迷你主机 | 2026.10.19 | ¥1898 | 白色款迷你服务器，承载 POS 系统与轻度娱乐 | https://n.sinaimg.cn/sinakd20230814s/264/w640h424/20230814/9072-e3467b3241733c2f65ccc0e255194807.png
+- 华硕 PN51 迷你主机 | 2026.10.19 | ¥1898 | 白色款迷你服务器，承载 POS 系统与轻度娱乐 | https://product.hstatic.net/1000233206/product/pn51-1_8f33955d81ef4dd3af14ddf2f9815672_grande.png
   - 主机 | 华硕 PN51（白色 5700U） | 2026.10.19 | ¥820
   - 内存 | 威士奇 16G DDR4 | 2026.10.19 | ¥800
   - 固态 | 西部数据 SN530 512G | 2026.10.19 | ¥200
@@ -57,7 +57,7 @@ updated: "2026-11-30"
 - 华为 FreeClip 2 | 2026.10.20 | ¥786.5 | 随身无感佩戴主力耳夹耳机 | https://consumer.huawei.com/dam/content/dam/huawei-cbg-site/common/mkt/pdp/headphones/freeclip2/new/colors/huawei-freeclip-2-color-white-center.png
   - 耳机本体 | 华为 FreeClip 2 | 2026.10.20 | ¥761
   - 耳机套 | 牛仔灰黑布纹套 | 2026.10.26 | ¥25.5
-- Google Fitbit Air | 2026.10.26 | ¥679 | 无屏全天候状态与睡眠监测手环 | https://img.ithome.com/newsuploadfiles/2026/5/cd4274e9-cee7-4780-87dc-389e875e5018.png
+- Google Fitbit Air | 2026.10.26 | ¥679 | 无屏全天候状态与睡眠监测手环 | https://www.att.com/scmsassets/global/accessories/specialty-items/google/google-fitbit-air/carousel/4702u-1.png
   - 手环本体 | Google Fitbit Air | 2026.10.26 | ¥655
   - 表带 | 尼龙回环表带 | 2026.10.26 | ¥24
 - 酷态科 25号 SE 充电宝 | 2026.10.29 | ¥134 | 自带线随身出行与移动设备补电搭档 | https://img14.360buyimg.com/pop/jfs/t1/336113/14/27610/18599/690c10f2Fa2ebe5d5/f8235317417a04d2.png
