@@ -23,7 +23,15 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
 <html lang="zh-CN">
   <Head title={title} description={description} image={image} />
   <body>
-    {!isHomePage && <div class="folio-dot-grid" aria-hidden="true" />}
+    {
+      !isHomePage && (
+        <div class="folio-dot-ocean" aria-hidden="true">
+          <span class="folio-dot-layer folio-dot-base" />
+          <span class="folio-dot-layer folio-dot-swell-a" />
+          <span class="folio-dot-layer folio-dot-swell-b" />
+        </div>
+      )
+    }
     {
       !isHomePage && (
         <div class="folio-progress-track" aria-hidden="true">
@@ -122,21 +130,73 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
 </html>
 
 <style>
-  .folio-dot-grid {
+  .folio-dot-ocean {
     position: fixed;
     inset: 0;
     z-index: 0;
     pointer-events: none;
+    overflow: hidden;
+  }
+
+  .folio-dot-layer {
+    position: absolute;
+    inset: 0;
     background-image: radial-gradient(rgba(142, 128, 108, 0.9) 1px, transparent 1px);
     background-size: 28px 28px;
     background-position: 14px 14px;
-    opacity: 0.12;
-    animation: folio-dot-breathe 12s ease-in-out infinite alternate;
-    will-change: opacity;
   }
 
-  :global(.dark) .folio-dot-grid {
+  :global(.dark) .folio-dot-layer {
     background-image: radial-gradient(rgba(176, 168, 152, 0.9) 1px, transparent 1px);
+  }
+
+  /* 极轻底层锚点 */
+  .folio-dot-base {
+    opacity: 0.035;
+  }
+
+  /* 主海浪涌动层：14s 斜向律动 */
+  .folio-dot-swell-a {
+    opacity: 0.065;
+    -webkit-mask-image: linear-gradient(
+      118deg,
+      transparent 10%,
+      rgba(0, 0, 0, 0.95) 36%,
+      transparent 62%,
+      rgba(0, 0, 0, 0.7) 84%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      118deg,
+      transparent 10%,
+      rgba(0, 0, 0, 0.95) 36%,
+      transparent 62%,
+      rgba(0, 0, 0, 0.7) 84%,
+      transparent 100%
+    );
+    -webkit-mask-size: 260% 260%;
+    mask-size: 260% 260%;
+    animation: folio-ocean-a 14s ease-in-out infinite alternate;
+  }
+
+  /* 交叉次涌层：21s 不同角度叠加，形成自然不重复的海面律动 */
+  .folio-dot-swell-b {
+    opacity: 0.05;
+    -webkit-mask-image: linear-gradient(
+      236deg,
+      transparent 14%,
+      rgba(0, 0, 0, 0.9) 46%,
+      transparent 78%
+    );
+    mask-image: linear-gradient(
+      236deg,
+      transparent 14%,
+      rgba(0, 0, 0, 0.9) 46%,
+      transparent 78%
+    );
+    -webkit-mask-size: 280% 280%;
+    mask-size: 280% 280%;
+    animation: folio-ocean-b 21s ease-in-out infinite alternate;
   }
 
   :global(.folio-shell) {
@@ -144,19 +204,36 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
     z-index: 1;
   }
 
-  @keyframes folio-dot-breathe {
+  @keyframes folio-ocean-a {
     0% {
-      opacity: 0.075;
+      -webkit-mask-position: 0% 0%;
+      mask-position: 0% 0%;
     }
     100% {
-      opacity: 0.165;
+      -webkit-mask-position: 100% 100%;
+      mask-position: 100% 100%;
+    }
+  }
+
+  @keyframes folio-ocean-b {
+    0% {
+      -webkit-mask-position: 100% 0%;
+      mask-position: 100% 0%;
+    }
+    100% {
+      -webkit-mask-position: 0% 100%;
+      mask-position: 0% 100%;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .folio-dot-grid {
+    .folio-dot-swell-a,
+    .folio-dot-swell-b {
       animation: none;
-      opacity: 0.11;
+      opacity: 0;
+    }
+    .folio-dot-base {
+      opacity: 0.06;
     }
   }
 </style>
