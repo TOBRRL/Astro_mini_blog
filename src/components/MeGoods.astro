@@ -57,51 +57,100 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
   <div class="goods-grid">
     {
       groups.map((group) =>
-        group.items.map((it) => (
-          <article class="goods-card" data-goods-cat={group.category}>
-            <div class="goods-stage">
-              <div class="goods-fallback" aria-hidden={Boolean(it.image)}>
-                <span class="gf-cat">{group.category}</span>
-                <span class="gf-name">{it.title}</span>
+        group.items.map((it) => {
+          const isComposite = it.parts && it.parts.length > 0;
+          return (
+            <article
+              class:list={["goods-card", { "is-composite": isComposite }]}
+              data-goods-cat={group.category}
+              data-composite={isComposite ? JSON.stringify({
+                title: it.title,
+                date: it.price,
+                note: it.note,
+                image: it.image,
+                category: group.category,
+                parts: it.parts,
+              }) : undefined}
+              tabindex={isComposite ? 0 : undefined}
+              role={isComposite ? "button" : undefined}
+              aria-label={isComposite ? `查看 ${it.title} 的构成部件（共 ${it.parts.length} 项）` : undefined}
+            >
+              <div class="goods-stage">
+                <div class="goods-fallback" aria-hidden={Boolean(it.image)}>
+                  <span class="gf-cat">{group.category}</span>
+                  <span class="gf-name">{it.title}</span>
+                </div>
+
+                {it.image && (
+                  <img
+                    class="goods-img"
+                    src={it.image}
+                    alt={it.title}
+                    loading="lazy"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    onload="if(this.naturalWidth<=2)this.style.display='none'"
+                    onerror="this.style.display='none'"
+                  />
+                )}
               </div>
 
-              {it.image && (
-                <img
-                  class="goods-img"
-                  src={it.image}
-                  alt={it.title}
-                  loading="lazy"
-                  decoding="async"
-                  referrerpolicy="no-referrer"
-                  onload="if(this.naturalWidth<=2)this.style.display='none'"
-                  onerror="this.style.display='none'"
-                />
-              )}
-            </div>
+              <div class="goods-body">
+                <div class="goods-meta-row">
+                  {it.price && <span class="goods-price">{it.price}</span>}
+                  {isComposite && (
+                    <span class="goods-comp-badge">组合 · {it.parts.length} 件</span>
+                  )}
+                </div>
 
-            <div class="goods-body">
-              {it.price && <div class="goods-price">{it.price}</div>}
-
-              <h2 class="goods-title">
-                {it.url ? (
-                  <a href={it.url} target="_blank" rel="noopener noreferrer">
+                <h2 class="goods-title">
+                  {it.url ? (
+                    <a href={it.url} target="_blank" rel="noopener noreferrer">
+                      <span>{it.title}</span>
+                      <span class="goods-arr" aria-hidden="true">
+                        ↗
+                      </span>
+                    </a>
+                  ) : (
                     <span>{it.title}</span>
-                    <span class="goods-arr" aria-hidden="true">
-                      ↗
-                    </span>
-                  </a>
-                ) : (
-                  <span>{it.title}</span>
-                )}
-              </h2>
+                  )}
+                </h2>
 
-              {it.note && <p class="goods-note">{it.note}</p>}
-            </div>
-          </article>
-        )),
+                {it.note && <p class="goods-note">{it.note}</p>}
+              </div>
+            </article>
+          );
+        }),
       )
     }
   </div>
+
+  {/* Composite Item Breakdown Modal */}
+  <dialog class="goods-modal" data-goods-modal aria-label="组合器物构成明细">
+    <div class="gm-inner">
+      <button type="button" class="gm-close" data-gm-close aria-label="关闭">
+        ×
+      </button>
+
+      <div class="gm-head">
+        <div class="gm-thumb" data-gm-thumb-wrap>
+          <img data-gm-img alt="" referrerpolicy="no-referrer" />
+        </div>
+        <div class="gm-head-info">
+          <div class="gm-kicker" data-gm-kicker></div>
+          <h2 class="gm-title" data-gm-title></h2>
+          <p class="gm-note" data-gm-note></p>
+        </div>
+      </div>
+
+      <div class="gm-parts-head">
+        <span>组成部件</span>
+        <span class="gm-parts-cnt" data-gm-cnt></span>
+      </div>
+
+      <ul class="gm-parts-list" data-gm-list></ul>
+    </div>
+  </dialog>
 </section>
 
 <script>
@@ -131,6 +180,93 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
         });
         if (totalEl) totalEl.textContent = `共 ${visible} 件`;
       });
+    });
+
+    // Composite breakdown modal
+    const modal = root.querySelector<HTMLDialogElement>("[data-goods-modal]");
+    const closeBtn = root.querySelector<HTMLButtonElement>("[data-gm-close]");
+    const imgWrap = root.querySelector<HTMLElement>("[data-gm-thumb-wrap]");
+    const imgEl = root.querySelector<HTMLImageElement>("[data-gm-img]");
+    const kickerEl = root.querySelector<HTMLElement>("[data-gm-kicker]");
+    const titleEl = root.querySelector<HTMLElement>("[data-gm-title]");
+    const noteEl = root.querySelector<HTMLElement>("[data-gm-note]");
+    const cntEl = root.querySelector<HTMLElement>("[data-gm-cnt]");
+    const listEl = root.querySelector<HTMLUListElement>("[data-gm-list]");
+
+    const openComposite = (card: HTMLElement) => {
+      const raw = card.dataset.composite;
+      if (!raw || !modal || !listEl) return;
+      try {
+        const data = JSON.parse(raw) as {
+          title: string;
+          date: string;
+          note: string;
+          image: string;
+          category: string;
+          parts: { role: string; model: string; date: string }[];
+        };
+
+        if (kickerEl) {
+          kickerEl.textContent = [data.category, data.date].filter(Boolean).join(" · ");
+        }
+        if (titleEl) titleEl.textContent = data.title;
+        if (noteEl) {
+          noteEl.textContent = data.note || "";
+          noteEl.hidden = !data.note;
+        }
+        if (imgEl && imgWrap) {
+          if (data.image) {
+            imgEl.src = data.image;
+            imgEl.alt = data.title;
+            imgWrap.hidden = false;
+          } else {
+            imgWrap.hidden = true;
+          }
+        }
+        if (cntEl) cntEl.textContent = `共 ${data.parts.length} 项`;
+
+        listEl.innerHTML = "";
+        data.parts.forEach((p) => {
+          const li = document.createElement("li");
+          li.className = "gm-part-row";
+
+          const role = document.createElement("span");
+          role.className = "gm-part-role";
+          role.textContent = p.role;
+
+          const model = document.createElement("span");
+          model.className = "gm-part-model";
+          model.textContent = p.model;
+
+          const date = document.createElement("span");
+          date.className = "gm-part-date";
+          date.textContent = p.date;
+
+          li.append(role, model, date);
+          listEl.appendChild(li);
+        });
+
+        modal.showModal();
+      } catch {}
+    };
+
+    cards.forEach((card) => {
+      if (!card.dataset.composite) return;
+      card.addEventListener("click", (e) => {
+        if ((e.target as HTMLElement)?.closest("a")) return;
+        openComposite(card);
+      });
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openComposite(card);
+        }
+      });
+    });
+
+    closeBtn?.addEventListener("click", () => modal?.close());
+    modal?.addEventListener("click", (e) => {
+      if (e.target === modal) modal.close();
     });
   };
 
@@ -231,7 +367,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     display: none !important;
   }
 
-  /* ---- 木木木木木 /goods 同构好物卡片网格 ---- */
+  /* ---- 好物卡片网格 ---- */
   .goods-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
@@ -246,6 +382,10 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     border: 1px solid var(--folio-rule);
     background-color: var(--folio-quote-bg);
     transition: border-color 0.18s ease;
+  }
+
+  .goods-card.is-composite {
+    cursor: pointer;
   }
 
   @media (hover: hover) {
@@ -311,7 +451,6 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     mix-blend-mode: normal;
   }
 
-  /* Hide underlying dashed fallback box whenever image loads normally */
   .goods-stage:has(.goods-img:not([style*="display: none"])) .goods-fallback {
     opacity: 0;
   }
@@ -322,11 +461,28 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     gap: 4px;
   }
 
+  .goods-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
   .goods-price {
     font-family: var(--folio-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     line-height: 1.4;
     color: var(--folio-muted);
+  }
+
+  .goods-comp-badge {
+    font-family: var(--folio-mono);
+    font-size: 0.68rem;
+    padding: 1px 6px;
+    border: 1px solid var(--folio-rule);
+    color: var(--folio-bronze);
+    background-color: var(--folio-bg);
+    white-space: nowrap;
   }
 
   .goods-title {
@@ -363,6 +519,167 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     font-size: 0.81rem;
     line-height: 1.52;
     color: var(--folio-muted);
+  }
+
+  /* ---- 组合器物构成明细弹窗 ---- */
+  .goods-modal {
+    padding: 0;
+    border: 1px solid var(--folio-bronze);
+    background-color: var(--folio-bg);
+    color: var(--folio-ink);
+    width: min(520px, calc(100vw - 32px));
+    max-height: min(80vh, 640px);
+    margin: auto;
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.22);
+    overflow: hidden;
+  }
+
+  .goods-modal::backdrop {
+    background: rgba(24, 22, 19, 0.45);
+    backdrop-filter: blur(2px);
+  }
+
+  .gm-inner {
+    position: relative;
+    padding: 22px 24px 24px;
+    max-height: min(80vh, 640px);
+    overflow-y: auto;
+  }
+
+  .gm-close {
+    position: absolute;
+    top: 14px;
+    right: 16px;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--folio-rule);
+    background: transparent;
+    color: var(--folio-muted);
+    font-family: var(--folio-mono);
+    font-size: 1.05rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .gm-close:hover {
+    border-color: var(--folio-bronze);
+    color: var(--folio-ink);
+  }
+
+  .gm-head {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding-right: 34px;
+  }
+
+  .gm-thumb {
+    width: 68px;
+    height: 68px;
+    flex-shrink: 0;
+    border: 1px solid var(--folio-rule);
+    background-color: var(--folio-quote-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+  }
+
+  .gm-thumb[hidden] {
+    display: none;
+  }
+
+  .gm-thumb img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+  }
+
+  :global(.dark) .gm-thumb img {
+    mix-blend-mode: normal;
+  }
+
+  .gm-kicker {
+    font-family: var(--folio-mono);
+    font-size: 0.72rem;
+    color: var(--folio-bronze);
+  }
+
+  .gm-title {
+    margin: 3px 0 0;
+    font-family: var(--folio-serif);
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--folio-ink);
+  }
+
+  .gm-note {
+    margin: 4px 0 0;
+    font-size: 0.8rem;
+    color: var(--folio-muted);
+  }
+
+  .gm-note[hidden] {
+    display: none;
+  }
+
+  .gm-parts-head {
+    margin-top: 18px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--folio-rule);
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    font-family: var(--folio-sans);
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--folio-bronze);
+  }
+
+  .gm-parts-cnt {
+    font-family: var(--folio-mono);
+    font-weight: 400;
+    color: var(--folio-muted);
+  }
+
+  .gm-parts-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  :global(.gm-part-row) {
+    display: grid;
+    grid-template-columns: 78px minmax(0, 1fr) auto;
+    align-items: baseline;
+    gap: 10px;
+    padding: 9px 2px;
+    border-bottom: 1px solid var(--folio-rule-soft);
+    font-size: 0.84rem;
+  }
+
+  :global(.gm-part-role) {
+    font-family: var(--folio-sans);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+  }
+
+  :global(.gm-part-model) {
+    font-family: var(--folio-serif);
+    font-weight: 540;
+    color: var(--folio-ink);
+  }
+
+  :global(.gm-part-date) {
+    font-family: var(--folio-mono);
+    font-size: 0.74rem;
+    color: var(--folio-muted);
+    white-space: nowrap;
   }
 
   @media (max-width: 640px) {

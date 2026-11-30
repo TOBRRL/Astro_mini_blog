@@ -1,20 +1,22 @@
 ---
-title: "私人书签"
-description: "对我有实际帮助的参考站点、工具库、教程与频道留存。"
-updated: "2026-04-29"
+title: "书签"
+description: "常去的 AI 工具、网络参考与语言学习站点。"
+updated: "2026-11-30"
 ---
 <!--
   补充格式（每行一条；新增分类直接加 ## 分类名 即可自动生成筛选按钮）：
   - [网站或资源名称](https://完整链接) | 一句话用途备注(可省)
 -->
 
-## 训练与营养
-- [好人松松 (Bilibili)](https://www.bilibili.com/) | 力训三分化/四分化计划与动作细节参考
-- [ExRx.net 动作解剖库](https://exrx.net/) | 查询目标肌群动作变式与解剖发力
+## AI相关
+- [AI比价网](https://aiprice.club/) | AI 会员订阅比价：ChatGPT、Claude、Gemini 最低价
 
-## 写作与构建
-- [Markdown 语法速查表](https://markdown.com.cn/cheat-sheet.html) | 随时核对基础与扩展语法
-- [Astro 官方文档](https://docs.astro.build/) | 静态站点构建与内容集合参考
+## 网络相关
+- [机场评测 · BaoBao's Blog](https://baobaoap.com/) | 机场实测与选购指南
+- [花云](https://api-flowercloud.com/) | 机场服务
 
-## 生活与游戏
-- [星露谷物语中文维基](https://zh.stardewvalleywiki.com/) | 查作物季节、食谱配方与行程表
+## 语言学习
+- [FreeMdict](https://forum.freemdict.com/) | 词典资源与语言学习社区
+- [時雨の町](https://www.sigure.tw/) | 日文学习园地
+- [Kana](https://luhaifeng666.github.io/kana-playground/) | 日语假名练习
+- [MOJI辞書](https://www.mojidict.com/) | 日语查词与学习工具

@@ -495,12 +495,19 @@ export function parseMediaArchiveMarkdown(
   return { overviewGroups, overviewTotal, categories };
 }
 
+export interface GoodsPart {
+  role: string;
+  model: string;
+  date: string;
+}
+
 export interface GoodsItem {
   title: string;
   url: string;
   price: string;
   note: string;
   image: string;
+  parts: GoodsPart[];
 }
 
 export interface GoodsGroup {
@@ -510,7 +517,9 @@ export interface GoodsGroup {
 
 /**
  * Parse `src/content/me/uses.md` in `immmmm.com/goods/` showcase format:
- * `- 物品名(或 [物品名](https://...)) | 价格与年月(如 ¥458 (25-05)) | 一句话体验短评 | 商品图网址(可填 -)`
+ * `- 物品名(或 [物品名](https://...)) | 购买日期 | 一句话体验短评 | 商品图网址(可填 -)`
+ * Optional nested 2-space indented bullets define composite sub-components:
+ * `  - 部件名 | 型号/说明 | 购买日期(可省)`
  */
 export function parseGoodsMarkdown(
   rawBody = "",
@@ -522,19 +531,37 @@ export function parseGoodsMarkdown(
 
   const groups: GoodsGroup[] = [];
   let current: GoodsGroup | null = null;
+  let lastItem: GoodsItem | null = null;
 
   for (const rawLine of cleaned.split(/\r?\n/)) {
-    const line = rawLine.trim();
-    if (!line || line.startsWith(">")) continue;
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith(">")) continue;
 
-    const h2 = line.match(/^##\s+(.+)$/);
+    const h2 = trimmed.match(/^##\s+(.+)$/);
     if (h2) {
       current = { category: h2[1].trim(), items: [] };
       groups.push(current);
+      lastItem = null;
       continue;
     }
 
-    const bullet = line.match(/^[-*]\s+(.+)$/);
+    // Indented sub-bullet -> composite component belonging to `lastItem`
+    const subBullet = rawLine.match(/^\s{2,}[-*]\s+(.+)$/);
+    if (subBullet && lastItem) {
+      const sp = subBullet[1]
+        .split("|")
+        .map((s) => s.trim())
+        .map((s) => (s === "—" || s === "-" ? "" : s));
+      const role = sp[0] || "";
+      const model = sp[1] || "";
+      const date = sp[2] || "";
+      if (role || model) {
+        lastItem.parts.push({ role, model, date });
+      }
+      continue;
+    }
+
+    const bullet = trimmed.match(/^[-*]\s+(.+)$/);
     if (!bullet) continue;
 
     if (!current) {
@@ -559,7 +586,8 @@ export function parseGoodsMarkdown(
     const rawImg = parts[3] || "";
     const image = rawImg ? resolveCoverPath(rawImg) : (goodsCache[title] || "");
 
-    current.items.push({ title, url, price, note, image });
+    lastItem = { title, url, price, note, image, parts: [] };
+    current.items.push(lastItem);
   }
 
   return groups.filter((g) => g.items.length > 0);

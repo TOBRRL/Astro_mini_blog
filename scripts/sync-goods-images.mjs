@@ -78,6 +78,8 @@ async function main() {
 
   const tasks = [];
   for (const rawLine of raw.split(/\r?\n/)) {
+    // 跳过缩进的组合子部件行（如 "  - CPU | AMD 7950X | 2024.09.16"）
+    if (/^\s{2,}[-*]\s+/.test(rawLine)) continue;
     const line = rawLine.trim();
     if (!line.startsWith("- ") && !line.startsWith("* ")) continue;
 
