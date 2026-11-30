@@ -178,7 +178,7 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
             var isDark = document.documentElement.classList.contains("dark");
             var baseRgb = isDark ? "156,150,138" : "142,128,108";
             var accentRgb = isDark ? "194,163,115" : "155,126,82";
-            var baseAlpha = isDark ? 0.14 : 0.16;
+            var baseAlpha = isDark ? 0.11 : 0.12;
 
             if (!reduced) {
               if (t >= nextRippleAt) {
@@ -186,10 +186,10 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
                   x: w * (0.15 + Math.random() * 0.7),
                   y: h * (0.15 + Math.random() * 0.7),
                   r: 0,
-                  maxR: Math.max(w, h) * 0.55,
-                  speed: 1.55,
+                  maxR: Math.max(w, h) * 0.52,
+                  speed: 0.85,
                 });
-                nextRippleAt = t + 3.6 + Math.random() * 2.0;
+                nextRippleAt = t + 5.8 + Math.random() * 3.0;
               }
               for (var i = ripples.length - 1; i >= 0; i--) {
                 ripples[i].r += ripples[i].speed;
@@ -201,7 +201,7 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
               var py = r * GAP + 14;
               for (var c = 0; c < cols; c++) {
                 var px = c * GAP + 14;
-                var radius = 1.0;
+                var radius = 0.95;
                 var alpha = baseAlpha;
                 var useAccent = false;
 
@@ -210,13 +210,14 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
                     var rp = ripples[j];
                     var d = Math.hypot(px - rp.x, py - rp.y);
                     var band = Math.abs(d - rp.r);
-                    if (band < 24) {
-                      var ring = 1 - band / 24;
-                      var fade = 1 - rp.r / rp.maxR;
-                      var k = ring * ring * fade;
-                      if (k > 0.05) {
-                        var nextA = baseAlpha + k * 0.42;
-                        var nextR = 1.0 + k * 0.65;
+                    if (band < 26) {
+                      var ring = 1 - band / 26;
+                      var fadeIn = Math.min(1, rp.r / 48);
+                      var fadeOut = 1 - rp.r / rp.maxR;
+                      var k = ring * ring * fadeIn * fadeOut;
+                      if (k > 0.04) {
+                        var nextA = baseAlpha + k * 0.2;
+                        var nextR = 0.95 + k * 0.3;
                         if (nextA > alpha) alpha = nextA;
                         if (nextR > radius) radius = nextR;
                         useAccent = true;
