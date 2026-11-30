@@ -10,10 +10,6 @@ import { SITE_URL } from "./src/consts";
 export default defineConfig({
   site: SITE_URL,
   trailingSlash: "ignore",
-  prefetch: {
-    prefetchAll: true,
-    defaultStrategy: "hover",
-  },
   redirects: {
     "/blog/tags/markdown": "/blog/tags/杂学/",
     "/blog/tags/身材管理": "/blog/tags/健身/",

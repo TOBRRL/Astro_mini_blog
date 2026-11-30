@@ -12,15 +12,14 @@ const isMeSection = pathname.startsWith("/blog/me");
     <a
       class:list={["folio-brand", { "is-home": isHomeSection }]}
       href="/blog/"
-      data-astro-prefetch="viewport"
       aria-label="返回博客首页"
     >
       <span>ACCIRE</span><span class="folio-brand-dot" aria-hidden="true">.</span>
     </a>
     <nav class="folio-nav" aria-label="博客导航">
-      <a href="/blog/notes/" data-astro-prefetch="viewport" aria-current={isNotesSection ? "page" : undefined}>NOTES</a>
-      <a href="/blog/tags/" data-astro-prefetch="viewport" aria-current={isTagsSection ? "page" : undefined}>TAGS</a>
-      <a href="/blog/me/" data-astro-prefetch="viewport" aria-current={isMeSection ? "page" : undefined}>ME</a>
+      <a href="/blog/notes/" aria-current={isNotesSection ? "page" : undefined}>NOTES</a>
+      <a href="/blog/tags/" aria-current={isTagsSection ? "page" : undefined}>TAGS</a>
+      <a href="/blog/me/" aria-current={isMeSection ? "page" : undefined}>ME</a>
       <button
         type="button"
         class="folio-icon-btn"
