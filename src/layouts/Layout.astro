@@ -25,6 +25,14 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
   <body>
     {
       !isHomePage && (
+        <div class="folio-ambient" aria-hidden="true">
+          <span class="folio-orb folio-orb-a" />
+          <span class="folio-orb folio-orb-b" />
+        </div>
+      )
+    }
+    {
+      !isHomePage && (
         <div class="folio-progress-track" aria-hidden="true">
           <div class="folio-progress-bar" data-read-progress />
         </div>
@@ -119,3 +127,75 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
     </script>
   </body>
 </html>
+
+<style>
+  .folio-ambient {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  .folio-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(88px);
+    will-change: transform;
+  }
+
+  .folio-orb-a {
+    width: 52vmax;
+    height: 52vmax;
+    left: -12vmax;
+    top: -14vmax;
+    background: radial-gradient(circle, rgba(186, 152, 98, 0.16) 0%, transparent 70%);
+    animation: folio-ambient-drift-a 22s ease-in-out infinite alternate;
+  }
+
+  .folio-orb-b {
+    width: 46vmax;
+    height: 46vmax;
+    right: -10vmax;
+    bottom: -16vmax;
+    background: radial-gradient(circle, rgba(130, 156, 148, 0.12) 0%, transparent 70%);
+    animation: folio-ambient-drift-b 28s ease-in-out infinite alternate;
+  }
+
+  :global(.dark) .folio-orb-a {
+    background: radial-gradient(circle, rgba(194, 163, 115, 0.11) 0%, transparent 70%);
+  }
+
+  :global(.dark) .folio-orb-b {
+    background: radial-gradient(circle, rgba(115, 232, 202, 0.08) 0%, transparent 70%);
+  }
+
+  :global(.folio-shell) {
+    position: relative;
+    z-index: 1;
+  }
+
+  @keyframes folio-ambient-drift-a {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+      transform: translate3d(14vmax, 10vmax, 0) scale(1.12);
+    }
+  }
+
+  @keyframes folio-ambient-drift-b {
+    0% {
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+    100% {
+      transform: translate3d(-12vmax, -10vmax, 0) scale(1.15);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .folio-orb {
+      animation: none;
+    }
+  }
+</style>
