@@ -31,10 +31,15 @@ for (const post of posts) {
 const yearGroups = Array.from(yearGroupsMap.entries());
 
 const currentSelection = activeTag ?? "__all__";
-const initialFilteredTotal =
+const initialFilteredPosts =
   currentSelection === "__all__"
-    ? posts.length
-    : posts.filter((p) => (p.data.tags ?? []).includes(currentSelection)).length;
+    ? posts
+    : posts.filter((p) => (p.data.tags ?? []).includes(currentSelection));
+const initialFilteredTotal = initialFilteredPosts.length;
+const initialCodeMap =
+  currentSelection === "__all__"
+    ? frameMap
+    : buildFrameNumberMap(initialFilteredPosts);
 ---
 
 <main class="tags-a-shell" data-tags-explorer data-initial-tag={currentSelection}>
@@ -126,9 +131,11 @@ const initialFilteredTotal =
                     const postTags = post.data.tags ?? [];
                     const primaryTag = postTags[0] ?? "";
                     const isRecipe = postTags.includes("酱料女皇");
+                    const globalCode = frameMap.get(post.id) ?? "#01";
+                    const epCode = epMap.get(post.id) ?? "EP.01";
                     const code = isRecipe
-                      ? (epMap.get(post.id) ?? "EP.01")
-                      : (frameMap.get(post.id) ?? "#01");
+                      ? epCode
+                      : (initialCodeMap.get(post.id) ?? globalCode);
                     const shortDate = formatShortDate(post.data.date);
                     const matchesInitial =
                       currentSelection === "__all__" || postTags.includes(currentSelection);
@@ -145,6 +152,9 @@ const initialFilteredTotal =
                       <li
                         class="tags-compact-row"
                         data-post-tags={JSON.stringify(postTags)}
+                        data-global-code={globalCode}
+                        data-ep-code={isRecipe ? epCode : undefined}
+                        data-is-recipe={isRecipe ? "1" : "0"}
                         style={!matchesInitial ? "display:none;" : undefined}
                       >
                         <a
@@ -153,7 +163,7 @@ const initialFilteredTotal =
                           data-base-href={baseHref}
                           data-primary-tag={primaryTag}
                         >
-                          <span class="tc-code">{code}</span>
+                          <span class="tc-code" data-tc-code>{code}</span>
                           <span class="tc-main">
                             <span class="tc-title">{post.data.title}</span>
                             {recipeMeta && <span class="tc-sub">{recipeMeta}</span>}
@@ -230,8 +240,9 @@ const initialFilteredTotal =
         }
       });
 
-      // 2. Filter rows and update year counts
+      // 2. Filter rows and update year counts + tag-scoped sequence numbers
       let totalVisible = 0;
+      const visibleRows: HTMLElement[] = [];
       yearGroups.forEach((group) => {
         const rows = Array.from(group.querySelectorAll<HTMLElement>(".tags-compact-row"));
         let yrVisible = 0;
@@ -243,6 +254,7 @@ const initialFilteredTotal =
           if (show) {
             yrVisible++;
             totalVisible++;
+            visibleRows.push(row);
           }
           const chipWrap = row.querySelector<HTMLElement>("[data-row-tags]");
           if (chipWrap) {
@@ -263,6 +275,25 @@ const initialFilteredTotal =
         group.style.display = yrVisible > 0 ? "" : "none";
         const countEl = group.querySelector<HTMLElement>("[data-year-count]");
         if (countEl) countEl.textContent = `${yrVisible} 篇`;
+      });
+
+      // Update sequence code: global (#03..#01) under 全部文章, tag-local (#N..#01) under a specific tag
+      const nonRecipeVisible = visibleRows.filter((r) => r.dataset.isRecipe !== "1");
+      const nonRecipeTotal = nonRecipeVisible.length;
+      let nonRecipeIdx = 0;
+      visibleRows.forEach((row) => {
+        const codeEl = row.querySelector<HTMLElement>("[data-tc-code]");
+        if (!codeEl) return;
+        if (row.dataset.isRecipe === "1") {
+          codeEl.textContent = row.dataset.epCode || "EP.01";
+        } else if (tagKey === "__all__") {
+          codeEl.textContent = row.dataset.globalCode || "#01";
+          nonRecipeIdx++;
+        } else {
+          const num = nonRecipeTotal - nonRecipeIdx;
+          codeEl.textContent = `#${String(num).padStart(2, "0")}`;
+          nonRecipeIdx++;
+        }
       });
 
       // 3. Toggle empty state
