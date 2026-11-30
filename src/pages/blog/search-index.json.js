@@ -1,13 +1,9 @@
-import { getEntry } from "astro:content";
 import {
   buildEpisodeMap,
   buildFrameNumberMap,
   formatFullDate,
   getPublishedNotes,
   getPublishedPosts,
-  parseBookmarksMarkdown,
-  parseGoodsMarkdown,
-  parseMediaArchiveMarkdown,
 } from "../../lib/folio";
 
 function stripMarkdown(md = "") {
@@ -76,74 +72,6 @@ export async function GET() {
       content: cleanBody,
     });
   });
-
-  // Index ME archives (媒体 / 器物 / 书签) so Ctrl+K searches across them too
-  const mediaEntry = await getEntry("me", "media");
-  if (mediaEntry?.body) {
-    const parsedMedia = parseMediaArchiveMarkdown(mediaEntry.body);
-    for (const g of parsedMedia.overviewGroups) {
-      for (const it of g.items) {
-        items.push({
-          id: `media:ov:${g.category}:${it.title}`,
-          code: "ME",
-          title: it.title,
-          category: `媒体 · ${it.meta || g.category}`,
-          date: "",
-          url: "/blog/me/media/",
-          content: `${g.category} ${it.sub} ${it.note}`.trim(),
-        });
-      }
-    }
-    for (const cat of parsedMedia.categories) {
-      for (const yr of cat.years) {
-        for (const it of yr.items) {
-          items.push({
-            id: `media:${cat.category}:${yr.year}:${it.title}`,
-            code: yr.year,
-            title: it.title,
-            category: `媒体 · ${cat.category}`,
-            date: yr.year,
-            url: `/blog/me/media/?tab=${encodeURIComponent(cat.category)}`,
-            content: `${it.creator} ${it.note}`.trim(),
-          });
-        }
-      }
-    }
-  }
-
-  const usesEntry = await getEntry("me", "uses");
-  if (usesEntry?.body) {
-    for (const g of parseGoodsMarkdown(usesEntry.body)) {
-      for (const it of g.items) {
-        items.push({
-          id: `uses:${g.category}:${it.title}`,
-          code: "ME",
-          title: it.title,
-          category: `器物 · ${g.category}`,
-          date: it.price || "",
-          url: "/blog/me/uses/",
-          content: `${it.price} ${it.note}`.trim(),
-        });
-      }
-    }
-  }
-
-  const linksEntry = await getEntry("me", "links");
-  if (linksEntry?.body) {
-    for (const g of parseBookmarksMarkdown(linksEntry.body)) {
-      for (const it of g.items) {
-        items.push({
-          id: `link:${g.category}:${it.title}`,
-          code: "ME",
-          title: it.title,
-          category: `书签 · ${g.category}`,
-          date: it.domain,
-          url: "/blog/me/links/",
-          content: `${it.domain} ${it.note}`.trim(),
-        });
-      }
-    }
-  }
 
   return new Response(JSON.stringify(items), {
     headers: {
