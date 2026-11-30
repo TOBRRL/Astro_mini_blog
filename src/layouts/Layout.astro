@@ -157,6 +157,9 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
             window.matchMedia &&
             window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
+          var ripples = [];
+          var nextRippleAt = 0.2;
+
           function resize() {
             if (!activeCanvas) return;
             var dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -177,25 +180,53 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
             var accentRgb = isDark ? "194,163,115" : "155,126,82";
             var baseAlpha = isDark ? 0.14 : 0.16;
 
+            if (!reduced) {
+              if (t >= nextRippleAt) {
+                ripples.push({
+                  x: w * (0.15 + Math.random() * 0.7),
+                  y: h * (0.15 + Math.random() * 0.7),
+                  r: 0,
+                  maxR: Math.max(w, h) * 0.55,
+                  speed: 1.55,
+                });
+                nextRippleAt = t + 3.6 + Math.random() * 2.0;
+              }
+              for (var i = ripples.length - 1; i >= 0; i--) {
+                ripples[i].r += ripples[i].speed;
+                if (ripples[i].r > ripples[i].maxR) ripples.splice(i, 1);
+              }
+            }
+
             for (var r = 0; r < rows; r++) {
               var py = r * GAP + 14;
               for (var c = 0; c < cols; c++) {
                 var px = c * GAP + 14;
+                var radius = 1.0;
                 var alpha = baseAlpha;
                 var useAccent = false;
 
                 if (!reduced) {
-                  // Large-scale uniform wind wave across the whole screen
-                  var wave =
-                    Math.sin(px * 0.0045 + py * 0.0022 - t * 0.9) * 0.6 +
-                    Math.cos(px * 0.002 - py * 0.004 + t * 0.65) * 0.4;
-                  var k = (wave + 1) * 0.5;
-                  alpha = baseAlpha * 0.55 + Math.pow(k, 2.2) * (isDark ? 0.24 : 0.28);
-                  if (k > 0.72) useAccent = true;
+                  for (var j = 0; j < ripples.length; j++) {
+                    var rp = ripples[j];
+                    var d = Math.hypot(px - rp.x, py - rp.y);
+                    var band = Math.abs(d - rp.r);
+                    if (band < 24) {
+                      var ring = 1 - band / 24;
+                      var fade = 1 - rp.r / rp.maxR;
+                      var k = ring * ring * fade;
+                      if (k > 0.05) {
+                        var nextA = baseAlpha + k * 0.42;
+                        var nextR = 1.0 + k * 0.65;
+                        if (nextA > alpha) alpha = nextA;
+                        if (nextR > radius) radius = nextR;
+                        useAccent = true;
+                      }
+                    }
+                  }
                 }
 
                 ctx.beginPath();
-                ctx.arc(px, py, 1.0, 0, Math.PI * 2);
+                ctx.arc(px, py, radius, 0, Math.PI * 2);
                 ctx.fillStyle =
                   "rgba(" +
                   (useAccent ? accentRgb : baseRgb) +
