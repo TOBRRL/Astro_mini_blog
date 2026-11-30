@@ -26,9 +26,9 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
     {
       !isHomePage && (
         <div class="folio-dot-ocean" aria-hidden="true">
-          <span class="folio-dot-static" />
-          <span class="folio-ocean-veil folio-ocean-veil-a" />
-          <span class="folio-ocean-veil folio-ocean-veil-b" />
+          <span class="folio-dot-layer folio-dot-base" />
+          <span class="folio-dot-layer folio-dot-swell-a" />
+          <span class="folio-dot-layer folio-dot-swell-b" />
         </div>
       )
     }
@@ -136,50 +136,67 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
     z-index: 0;
     pointer-events: none;
     overflow: hidden;
-    contain: strict;
   }
 
-  /* 单层静态点阵：只绘制一次，零重绘 */
-  .folio-dot-static {
+  .folio-dot-layer {
     position: absolute;
     inset: 0;
     background-image: radial-gradient(rgba(142, 128, 108, 0.9) 1px, transparent 1px);
     background-size: 28px 28px;
     background-position: 14px 14px;
-    opacity: 0.095;
   }
 
-  :global(.dark) .folio-dot-static {
+  :global(.dark) .folio-dot-layer {
     background-image: radial-gradient(rgba(176, 168, 152, 0.9) 1px, transparent 1px);
-    opacity: 0.105;
   }
 
-  /* 纯 GPU transform 合成层：用背景色半透明涌波遮罩在点阵上滑过，零 CPU 重绘 */
-  .folio-ocean-veil {
-    position: absolute;
-    inset: -35%;
-    will-change: transform;
+  /* 极轻底层锚点 */
+  .folio-dot-base {
+    opacity: 0.035;
   }
 
-  .folio-ocean-veil-a {
-    background: linear-gradient(
+  /* 主海浪涌动层：14s 斜向律动 */
+  .folio-dot-swell-a {
+    opacity: 0.065;
+    -webkit-mask-image: linear-gradient(
       118deg,
-      color-mix(in srgb, var(--folio-bg) 68%, transparent) 0%,
-      transparent 34%,
-      color-mix(in srgb, var(--folio-bg) 62%, transparent) 64%,
+      transparent 10%,
+      rgba(0, 0, 0, 0.95) 36%,
+      transparent 62%,
+      rgba(0, 0, 0, 0.7) 84%,
       transparent 100%
     );
-    animation: folio-veil-a 14s ease-in-out infinite alternate;
+    mask-image: linear-gradient(
+      118deg,
+      transparent 10%,
+      rgba(0, 0, 0, 0.95) 36%,
+      transparent 62%,
+      rgba(0, 0, 0, 0.7) 84%,
+      transparent 100%
+    );
+    -webkit-mask-size: 260% 260%;
+    mask-size: 260% 260%;
+    animation: folio-ocean-a 14s ease-in-out infinite alternate;
   }
 
-  .folio-ocean-veil-b {
-    background: linear-gradient(
+  /* 交叉次涌层：21s 不同角度叠加，形成自然不重复的海面律动 */
+  .folio-dot-swell-b {
+    opacity: 0.05;
+    -webkit-mask-image: linear-gradient(
       236deg,
-      transparent 12%,
-      color-mix(in srgb, var(--folio-bg) 52%, transparent) 48%,
-      transparent 84%
+      transparent 14%,
+      rgba(0, 0, 0, 0.9) 46%,
+      transparent 78%
     );
-    animation: folio-veil-b 21s ease-in-out infinite alternate;
+    mask-image: linear-gradient(
+      236deg,
+      transparent 14%,
+      rgba(0, 0, 0, 0.9) 46%,
+      transparent 78%
+    );
+    -webkit-mask-size: 280% 280%;
+    mask-size: 280% 280%;
+    animation: folio-ocean-b 21s ease-in-out infinite alternate;
   }
 
   :global(.folio-shell) {
@@ -187,36 +204,42 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
     z-index: 1;
   }
 
-  @keyframes folio-veil-a {
+  @keyframes folio-ocean-a {
     0% {
-      transform: translate3d(-14%, -10%, 0);
+      -webkit-mask-position: 0% 0%;
+      mask-position: 0% 0%;
     }
     100% {
-      transform: translate3d(14%, 10%, 0);
+      -webkit-mask-position: 100% 100%;
+      mask-position: 100% 100%;
     }
   }
 
-  @keyframes folio-veil-b {
+  @keyframes folio-ocean-b {
     0% {
-      transform: translate3d(12%, -10%, 0);
+      -webkit-mask-position: 100% 0%;
+      mask-position: 100% 0%;
     }
     100% {
-      transform: translate3d(-12%, 10%, 0);
+      -webkit-mask-position: 0% 100%;
+      mask-position: 0% 100%;
     }
   }
 
-  /* 移动端进一步减负：只保留单层 GPU 涌波 */
+  /* 移动端完全关闭背景点阵与动效，保持零负担秒切 */
   @media (max-width: 767px) {
-    .folio-ocean-veil-b {
+    .folio-dot-ocean {
       display: none;
     }
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .folio-ocean-veil {
-      display: none;
+    .folio-dot-swell-a,
+    .folio-dot-swell-b {
+      animation: none;
+      opacity: 0;
     }
-    .folio-dot-static {
+    .folio-dot-base {
       opacity: 0.06;
     }
   }
