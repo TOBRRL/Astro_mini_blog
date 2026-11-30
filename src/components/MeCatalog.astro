@@ -471,8 +471,37 @@ const totalCount = groups.reduce((acc, g) => acc + g.count, 0);
       font-size: 1.42rem;
     }
 
+    .me-cat-toolbar {
+      gap: 10px;
+    }
+
+    .me-cat-filters {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .me-cat-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .me-filter-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      flex-shrink: 0;
+    }
+
     .me-cat-search {
       flex: 1 1 100%;
+    }
+
+    .me-search-input {
+      font-size: 16px;
+      padding: 6px 2px;
     }
 
     .me-ledger-static,

@@ -119,6 +119,9 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
             window.__accireScrollListenerBound = true;
             window.addEventListener("scroll", onScroll, { passive: true });
             window.addEventListener("resize", onScroll, { passive: true });
+            document.addEventListener("visibilitychange", function () {
+              document.documentElement.classList.toggle("is-tab-hidden", document.hidden);
+            });
           }
         }
 
@@ -226,8 +229,14 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
     }
   }
 
-  /* 移动端完全关闭背景点阵与动效，保持零负担秒切 */
-  @media (max-width: 767px) {
+  /* 后台隐藏标签页自动暂停背景动画，零后台占用 */
+  :global(.is-tab-hidden) .folio-dot-swell-a,
+  :global(.is-tab-hidden) .folio-dot-swell-b {
+    animation-play-state: paused;
+  }
+
+  /* 移动端与触屏设备完全关闭背景点阵与动效，保持零负担秒切 */
+  @media (max-width: 767px), (hover: none) and (pointer: coarse) {
     .folio-dot-ocean {
       display: none;
     }

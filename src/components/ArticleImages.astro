@@ -47,6 +47,9 @@ const { frameNumber = "#01" } = Astro.props;
     if (!dialog || !article || dialog.dataset.ready === "1") return;
     dialog.dataset.ready = "1";
 
+    // Fast-path exit when prose contains zero images (zero DOM queries / listeners)
+    if (!article.querySelector("img")) return;
+
     const frameBase = dialog.dataset.frameBase || "#01";
     const previewImg = dialog.querySelector<HTMLImageElement>("[data-viewer-img]");
     const frameEl = dialog.querySelector<HTMLElement>("[data-viewer-frame]");

@@ -655,10 +655,11 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
       wrap.appendChild(table);
     });
 
-    // 4. Scroll-spy active state for left-rail section anchors
-    const tocLinks = Array.from(
-      document.querySelectorAll<HTMLAnchorElement>(".folio-toc a[data-toc-link]"),
-    );
+    // 4. Scroll-spy active state for left-rail section anchors (desktop >= 900px only)
+    const tocLinks =
+      window.innerWidth >= 900
+        ? Array.from(document.querySelectorAll<HTMLAnchorElement>(".folio-toc a[data-toc-link]"))
+        : [];
     if (tocLinks.length > 0) {
       const targets = tocLinks
         .map((link) => {

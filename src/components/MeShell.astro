@@ -282,27 +282,36 @@ const navItems = [
   @media (max-width: 767px) {
     .me-mob-bar {
       display: flex;
-      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px 16px;
-      padding: 12px 0;
+      gap: 10px;
+      padding: 10px 0;
       border-bottom: 1px solid var(--folio-rule);
     }
 
     .me-mob-tabs {
       display: flex;
       align-items: center;
-      gap: 16px;
+      gap: 14px;
+      min-width: 0;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .me-mob-tabs::-webkit-scrollbar {
+      display: none;
     }
 
     .me-mob-tab {
-      padding: 3px 0;
+      padding: 6px 0;
       border-bottom: 2px solid transparent;
       font-family: var(--folio-sans);
       font-size: 0.88rem;
       color: var(--folio-muted);
       text-decoration: none;
+      white-space: nowrap;
+      flex-shrink: 0;
     }
 
     .me-mob-tab.is-active {
@@ -311,9 +320,14 @@ const navItems = [
       font-weight: 600;
     }
 
+    .me-ext-icons {
+      flex-shrink: 0;
+      gap: 5px;
+    }
+
     .me-ext-icon-btn {
-      width: 28px;
-      height: 28px;
+      width: 30px;
+      height: 30px;
     }
 
     .me-grid {

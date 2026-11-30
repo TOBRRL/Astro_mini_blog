@@ -9,6 +9,19 @@ interface Props {
 
 const { title, subtitle, groups } = Astro.props;
 const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
+
+const flatDetails = groups.flatMap((group) =>
+  group.items.map((it) => ({
+    t: it.title,
+    d: it.date,
+    a: it.amount,
+    n: it.note,
+    i: it.image,
+    c: group.category,
+    p: it.parts.map((pt) => [pt.role, pt.model, pt.date, pt.amount]),
+  })),
+);
+let runningIdx = 0;
 ---
 
 <section class="me-goods" data-me-goods>
@@ -54,24 +67,17 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     }
   </header>
 
-  <div class="goods-grid">
+  <div class="goods-grid" data-goods-grid>
     {
       groups.map((group) =>
         group.items.map((it) => {
+          const idx = runningIdx++;
           const isComposite = it.parts && it.parts.length > 0;
           return (
             <article
               class:list={["goods-card", { "is-composite": isComposite }]}
               data-goods-cat={group.category}
-              data-goods-detail={JSON.stringify({
-                title: it.title,
-                date: it.date,
-                amount: it.amount,
-                note: it.note,
-                image: it.image,
-                category: group.category,
-                parts: it.parts,
-              })}
+              data-goods-idx={String(idx)}
               tabindex="0"
               role="button"
               aria-label={`查看 ${it.title} 详情`}
@@ -86,7 +92,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
                   <img
                     class="goods-img"
                     src={it.image}
-                    alt={it.title}
+                    alt=""
                     loading="lazy"
                     decoding="async"
                     referrerpolicy="no-referrer"
@@ -123,6 +129,12 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
       )
     }
   </div>
+
+  <script
+    type="application/json"
+    data-goods-json
+    set:html={JSON.stringify(flatDetails)}
+  />
 
   {/* Item Detail & Composite Breakdown Modal */}
   <dialog class="goods-modal" data-goods-modal aria-label="器物详情">
@@ -176,8 +188,24 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     root.dataset.bound = "1";
 
     const btns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-goods-btn]"));
+    const grid = root.querySelector<HTMLElement>("[data-goods-grid]");
     const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-goods-cat]"));
     const totalEl = root.querySelector<HTMLElement>("[data-goods-total]");
+    const jsonEl = root.querySelector<HTMLScriptElement>("[data-goods-json]");
+
+    type CompactDetail = {
+      t: string;
+      d: string;
+      a: string;
+      n: string;
+      i: string;
+      c: string;
+      p: [string, string, string, string][];
+    };
+    let details: CompactDetail[] = [];
+    try {
+      details = JSON.parse(jsonEl?.textContent || "[]");
+    } catch {}
 
     btns.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -187,6 +215,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
           b.classList.toggle("is-active", isAct);
           b.setAttribute("aria-selected", isAct ? "true" : "false");
         });
+        btn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
 
         let visible = 0;
         cards.forEach((c) => {
@@ -198,7 +227,6 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
       });
     });
 
-    // Item detail modal (for all items, plus composite breakdown when parts exist)
     const modal = root.querySelector<HTMLDialogElement>("[data-goods-modal]");
     const closeBtn = root.querySelector<HTMLButtonElement>("[data-gm-close]");
     const imgWrap = root.querySelector<HTMLElement>("[data-gm-thumb-wrap]");
@@ -227,101 +255,94 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     };
 
     const openDetail = (card: HTMLElement) => {
-      const raw = card.dataset.goodsDetail;
-      if (!raw || !modal || !listEl) return;
-      try {
-        const data = JSON.parse(raw) as {
-          title: string;
-          date: string;
-          amount: string;
-          note: string;
-          image: string;
-          category: string;
-          parts: { role: string; model: string; date: string; amount: string }[];
-        };
+      const idx = Number(card.dataset.goodsIdx ?? "-1");
+      const data = details[idx];
+      if (!data || !modal || !listEl) return;
 
-        if (kickerEl) kickerEl.textContent = data.category || "";
-        if (titleEl) titleEl.textContent = data.title;
+      if (kickerEl) kickerEl.textContent = data.c || "";
+      if (titleEl) titleEl.textContent = data.t;
 
-        const formattedAmount = formatAmount(data.amount);
-        if (amountEl && amountWrap) {
-          amountEl.textContent = formattedAmount;
-          amountWrap.hidden = !formattedAmount;
+      const formattedAmount = formatAmount(data.a);
+      if (amountEl && amountWrap) {
+        amountEl.textContent = formattedAmount;
+        amountWrap.hidden = !formattedAmount;
+      }
+      if (dateEl && dateWrap) {
+        dateEl.textContent = data.d || "";
+        dateWrap.hidden = !data.d;
+      }
+      if (statsEl) {
+        statsEl.hidden = !formattedAmount && !data.d;
+      }
+
+      if (noteEl && noteWrap) {
+        noteEl.textContent = data.n || "";
+        noteWrap.hidden = !data.n;
+      }
+
+      if (imgEl && imgWrap) {
+        if (data.i) {
+          imgEl.src = data.i;
+          imgEl.alt = data.t;
+          imgWrap.hidden = false;
+        } else {
+          imgWrap.hidden = true;
         }
-        if (dateEl && dateWrap) {
-          dateEl.textContent = data.date || "";
-          dateWrap.hidden = !data.date;
+      }
+
+      const parts = Array.isArray(data.p) ? data.p : [];
+      if (partsWrap && cntEl) {
+        if (parts.length > 0) {
+          partsWrap.hidden = false;
+          cntEl.textContent = `共 ${parts.length} 项`;
+          const frag = document.createDocumentFragment();
+          parts.forEach(([rText, mText, dText, aText]) => {
+            const li = document.createElement("li");
+            li.className = "gm-part-row";
+
+            const role = document.createElement("span");
+            role.className = "gm-part-role";
+            role.textContent = rText;
+
+            const model = document.createElement("span");
+            model.className = "gm-part-model";
+            model.textContent = mText;
+
+            const date = document.createElement("span");
+            date.className = "gm-part-date";
+            date.textContent = dText;
+
+            const amt = document.createElement("span");
+            amt.className = "gm-part-amount";
+            amt.textContent = formatAmount(aText);
+
+            li.append(role, model, date, amt);
+            frag.appendChild(li);
+          });
+          listEl.replaceChildren(frag);
+        } else {
+          partsWrap.hidden = true;
+          listEl.replaceChildren();
         }
-        if (statsEl) {
-          statsEl.hidden = !formattedAmount && !data.date;
-        }
+      }
 
-        if (noteEl && noteWrap) {
-          noteEl.textContent = data.note || "";
-          noteWrap.hidden = !data.note;
-        }
-
-        if (imgEl && imgWrap) {
-          if (data.image) {
-            imgEl.src = data.image;
-            imgEl.alt = data.title;
-            imgWrap.hidden = false;
-          } else {
-            imgWrap.hidden = true;
-          }
-        }
-
-        const parts = Array.isArray(data.parts) ? data.parts : [];
-        if (partsWrap && cntEl) {
-          if (parts.length > 0) {
-            partsWrap.hidden = false;
-            cntEl.textContent = `共 ${parts.length} 项`;
-            listEl.innerHTML = "";
-            parts.forEach((p) => {
-              const li = document.createElement("li");
-              li.className = "gm-part-row";
-
-              const role = document.createElement("span");
-              role.className = "gm-part-role";
-              role.textContent = p.role;
-
-              const model = document.createElement("span");
-              model.className = "gm-part-model";
-              model.textContent = p.model;
-
-              const date = document.createElement("span");
-              date.className = "gm-part-date";
-              date.textContent = p.date;
-
-              const amt = document.createElement("span");
-              amt.className = "gm-part-amount";
-              amt.textContent = formatAmount(p.amount);
-
-              li.append(role, model, date, amt);
-              listEl.appendChild(li);
-            });
-          } else {
-            partsWrap.hidden = true;
-            listEl.innerHTML = "";
-          }
-        }
-
-        modal.showModal();
-      } catch {}
+      modal.showModal();
     };
 
-    cards.forEach((card) => {
-      if (!card.dataset.goodsDetail) return;
-      card.addEventListener("click", (e) => {
-        if ((e.target as HTMLElement)?.closest("a")) return;
-        openDetail(card);
-      });
-      card.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          openDetail(card);
-        }
-      });
+    // Single delegated click & keydown listener on grid
+    grid?.addEventListener("click", (e) => {
+      const target = e.target as HTMLElement | null;
+      if (!target || target.closest("a")) return;
+      const card = target.closest<HTMLElement>("[data-goods-idx]");
+      if (card) openDetail(card);
+    });
+
+    grid?.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const card = (e.target as HTMLElement)?.closest<HTMLElement>("[data-goods-idx]");
+      if (!card) return;
+      e.preventDefault();
+      openDetail(card);
     });
 
     closeBtn?.addEventListener("click", () => modal?.close());
@@ -334,24 +355,24 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
   document.addEventListener("astro:page-load", setupMeGoods);
 </script>
 
-<style>
+<style is:global>
   .me-goods {
     max-width: 820px;
   }
 
-  .me-cat-header {
+  .me-goods .me-cat-header {
     padding-bottom: 14px;
     border-bottom: 1px solid var(--folio-rule);
   }
 
-  .me-cat-top {
+  .me-goods .me-cat-top {
     display: flex;
     align-items: baseline;
     justify-content: space-between;
     gap: 16px;
   }
 
-  .me-cat-title {
+  .me-goods .me-cat-title {
     margin: 0;
     font-family: var(--folio-serif);
     font-size: 1.65rem;
@@ -360,21 +381,21 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     color: var(--folio-ink);
   }
 
-  .me-goods-sub {
+  .me-goods .me-goods-sub {
     margin: 6px 0 0;
     font-family: var(--folio-sans);
     font-size: 0.85rem;
     color: var(--folio-muted);
   }
 
-  .me-cat-total {
+  .me-goods .me-cat-total {
     flex-shrink: 0;
     font-family: var(--folio-mono);
     font-size: 0.78rem;
     color: var(--folio-muted);
   }
 
-  .me-cat-filters {
+  .me-goods .me-cat-filters {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -382,7 +403,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     margin-top: 14px;
   }
 
-  .me-filter-btn {
+  .me-goods .me-filter-btn {
     display: inline-flex;
     align-items: baseline;
     gap: 5px;
@@ -393,6 +414,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     font-size: 0.8rem;
     color: var(--folio-muted);
     cursor: pointer;
+    flex-shrink: 0;
     transition:
       border-color 0.16s ease,
       color 0.16s ease,
@@ -400,42 +422,42 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
   }
 
   @media (hover: hover) {
-    .me-filter-btn:hover {
+    .me-goods .me-filter-btn:hover {
       border-color: var(--folio-bronze);
       color: var(--folio-ink);
     }
   }
 
-  .me-filter-btn.is-active {
+  .me-goods .me-filter-btn.is-active {
     border-color: var(--folio-bronze);
     background-color: var(--folio-quote-bg);
     color: var(--folio-ink);
     font-weight: 600;
   }
 
-  .me-filter-btn .btn-cnt {
+  .me-goods .me-filter-btn .btn-cnt {
     font-family: var(--folio-mono);
     font-size: 0.72rem;
     color: var(--folio-muted);
   }
 
-  .me-filter-btn.is-active .btn-cnt {
+  .me-goods .me-filter-btn.is-active .btn-cnt {
     color: var(--folio-bronze);
   }
 
-  .goods-card[hidden] {
+  .me-goods .goods-card[hidden] {
     display: none !important;
   }
 
   /* ---- 好物卡片网格 ---- */
-  .goods-grid {
+  .me-goods .goods-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     gap: 18px;
     margin-top: 22px;
   }
 
-  .goods-card {
+  .me-goods .goods-card {
     display: flex;
     flex-direction: column;
     padding: 16px 16px 18px;
@@ -446,15 +468,15 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
   }
 
   @media (hover: hover) {
-    .goods-card:hover {
+    .me-goods .goods-card:hover {
       border-color: var(--folio-bronze);
     }
-    .goods-card:hover .goods-img {
+    .me-goods .goods-card:hover .goods-img {
       transform: translateY(-4px);
     }
   }
 
-  .goods-stage {
+  .me-goods .goods-stage {
     position: relative;
     height: 146px;
     display: flex;
@@ -464,7 +486,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     overflow: hidden;
   }
 
-  .goods-fallback {
+  .me-goods .goods-fallback {
     position: absolute;
     inset: 10px;
     border: 1px dashed var(--folio-rule);
@@ -477,21 +499,21 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     text-align: center;
   }
 
-  .gf-cat {
+  .me-goods .gf-cat {
     font-family: var(--folio-mono);
     font-size: 0.66rem;
     letter-spacing: 0.08em;
     color: var(--folio-bronze);
   }
 
-  .gf-name {
+  .me-goods .gf-name {
     font-family: var(--folio-serif);
     font-size: 0.88rem;
     color: var(--folio-muted);
     line-height: 1.35;
   }
 
-  .goods-img {
+  .me-goods .goods-img {
     position: relative;
     z-index: 1;
     max-width: 78%;
@@ -504,35 +526,35 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     transition: transform 0.22s ease-in-out;
   }
 
-  :global(.dark) .goods-img {
+  .dark .me-goods .goods-img {
     mix-blend-mode: normal;
   }
 
-  .goods-stage:has(.goods-img:not([style*="display: none"])) .goods-fallback {
+  .me-goods .goods-stage:has(.goods-img:not([style*="display: none"])) .goods-fallback {
     opacity: 0;
   }
 
-  .goods-body {
+  .me-goods .goods-body {
     display: flex;
     flex-direction: column;
     gap: 4px;
   }
 
-  .goods-meta-row {
+  .me-goods .goods-meta-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
   }
 
-  .goods-date {
+  .me-goods .goods-date {
     font-family: var(--folio-mono);
     font-size: 0.76rem;
     line-height: 1.4;
     color: var(--folio-muted);
   }
 
-  .goods-comp-badge {
+  .me-goods .goods-comp-badge {
     font-family: var(--folio-mono);
     font-size: 0.68rem;
     padding: 1px 6px;
@@ -542,7 +564,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     white-space: nowrap;
   }
 
-  .goods-title {
+  .me-goods .goods-title {
     margin: 0;
     font-family: var(--folio-serif);
     font-size: 0.98rem;
@@ -551,7 +573,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     color: var(--folio-ink);
   }
 
-  .goods-title a {
+  .me-goods .goods-title a {
     display: inline-flex;
     align-items: baseline;
     gap: 3px;
@@ -560,11 +582,11 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     transition: color 0.16s ease;
   }
 
-  .goods-title a:hover {
+  .me-goods .goods-title a:hover {
     color: var(--folio-bronze);
   }
 
-  .goods-arr {
+  .me-goods .goods-arr {
     font-family: var(--folio-mono);
     font-size: 0.76rem;
     color: var(--folio-bronze);
@@ -576,8 +598,8 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     border: 1px solid var(--folio-bronze);
     background-color: var(--folio-bg);
     color: var(--folio-ink);
-    width: min(560px, calc(100vw - 32px));
-    max-height: min(82vh, 680px);
+    width: min(560px, calc(100vw - 28px));
+    max-height: min(82svh, 680px);
     margin: auto;
     box-shadow: 0 20px 56px rgba(0, 0, 0, 0.22);
     overflow: hidden;
@@ -586,26 +608,28 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
   .goods-modal::backdrop {
     background: rgba(24, 22, 19, 0.45);
     backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
   }
 
-  .gm-inner {
+  .goods-modal .gm-inner {
     position: relative;
     padding: 22px 24px 24px;
-    max-height: min(82vh, 680px);
+    max-height: min(82svh, 680px);
     overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
   }
 
-  .gm-close {
+  .goods-modal .gm-close {
     position: absolute;
-    top: 14px;
-    right: 16px;
-    width: 28px;
-    height: 28px;
+    top: 12px;
+    right: 14px;
+    width: 34px;
+    height: 34px;
     border: 1px solid var(--folio-rule);
     background: transparent;
     color: var(--folio-muted);
     font-family: var(--folio-mono);
-    font-size: 1.05rem;
+    font-size: 1.1rem;
     line-height: 1;
     cursor: pointer;
     display: inline-flex;
@@ -614,19 +638,19 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     transition: border-color 0.16s ease, color 0.16s ease;
   }
 
-  .gm-close:hover {
+  .goods-modal .gm-close:hover {
     border-color: var(--folio-bronze);
     color: var(--folio-ink);
   }
 
-  .gm-head {
+  .goods-modal .gm-head {
     display: flex;
     align-items: center;
     gap: 16px;
-    padding-right: 34px;
+    padding-right: 40px;
   }
 
-  .gm-thumb {
+  .goods-modal .gm-thumb {
     width: 68px;
     height: 68px;
     flex-shrink: 0;
@@ -638,28 +662,28 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     padding: 6px;
   }
 
-  .gm-thumb[hidden] {
+  .goods-modal .gm-thumb[hidden] {
     display: none;
   }
 
-  .gm-thumb img {
+  .goods-modal .gm-thumb img {
     max-width: 100%;
     max-height: 100%;
     object-fit: contain;
     mix-blend-mode: multiply;
   }
 
-  :global(.dark) .gm-thumb img {
+  .dark .goods-modal .gm-thumb img {
     mix-blend-mode: normal;
   }
 
-  .gm-kicker {
+  .goods-modal .gm-kicker {
     font-family: var(--folio-mono);
     font-size: 0.72rem;
     color: var(--folio-bronze);
   }
 
-  .gm-title {
+  .goods-modal .gm-title {
     margin: 4px 0 0;
     font-family: var(--folio-serif);
     font-size: 1.18rem;
@@ -667,7 +691,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     color: var(--folio-ink);
   }
 
-  .gm-stats {
+  .goods-modal .gm-stats {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
@@ -677,44 +701,44 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     background-color: var(--folio-quote-bg);
   }
 
-  .gm-stats[hidden],
-  .gm-stat[hidden] {
+  .goods-modal .gm-stats[hidden],
+  .goods-modal .gm-stat[hidden] {
     display: none;
   }
 
-  .gm-stat {
+  .goods-modal .gm-stat {
     display: flex;
     flex-direction: column;
     gap: 3px;
   }
 
-  .gm-stat-label {
+  .goods-modal .gm-stat-label {
     font-family: var(--folio-sans);
     font-size: 0.72rem;
     color: var(--folio-muted);
   }
 
-  .gm-stat-value {
+  .goods-modal .gm-stat-value {
     font-family: var(--folio-mono);
     font-size: 0.98rem;
     font-weight: 500;
     color: var(--folio-ink);
   }
 
-  .gm-stat-value.is-amount {
+  .goods-modal .gm-stat-value.is-amount {
     font-weight: 650;
     color: var(--folio-bronze);
   }
 
-  .gm-note-box {
+  .goods-modal .gm-note-box {
     margin-top: 14px;
   }
 
-  .gm-note-box[hidden] {
+  .goods-modal .gm-note-box[hidden] {
     display: none;
   }
 
-  .gm-section-label {
+  .goods-modal .gm-section-label {
     font-family: var(--folio-sans);
     font-size: 0.74rem;
     font-weight: 600;
@@ -722,7 +746,7 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     margin-bottom: 5px;
   }
 
-  .gm-note {
+  .goods-modal .gm-note {
     margin: 0;
     font-family: var(--folio-sans);
     font-size: 0.86rem;
@@ -730,15 +754,15 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     color: var(--folio-ink);
   }
 
-  .gm-parts-wrap {
+  .goods-modal .gm-parts-wrap {
     margin-top: 18px;
   }
 
-  .gm-parts-wrap[hidden] {
+  .goods-modal .gm-parts-wrap[hidden] {
     display: none;
   }
 
-  .gm-parts-head {
+  .goods-modal .gm-parts-head {
     padding-bottom: 8px;
     border-bottom: 1px solid var(--folio-rule);
     display: flex;
@@ -750,19 +774,19 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     color: var(--folio-bronze);
   }
 
-  .gm-parts-cnt {
+  .goods-modal .gm-parts-cnt {
     font-family: var(--folio-mono);
     font-weight: 400;
     color: var(--folio-muted);
   }
 
-  .gm-parts-list {
+  .goods-modal .gm-parts-list {
     list-style: none;
     margin: 0;
     padding: 0;
   }
 
-  :global(.gm-part-row) {
+  .goods-modal .gm-part-row {
     display: grid;
     grid-template-columns: 74px minmax(0, 1fr) auto 64px;
     align-items: baseline;
@@ -772,26 +796,26 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
     font-size: 0.84rem;
   }
 
-  :global(.gm-part-role) {
+  .goods-modal .gm-part-role {
     font-family: var(--folio-sans);
     font-size: 0.78rem;
     color: var(--folio-muted);
   }
 
-  :global(.gm-part-model) {
+  .goods-modal .gm-part-model {
     font-family: var(--folio-serif);
     font-weight: 540;
     color: var(--folio-ink);
   }
 
-  :global(.gm-part-date) {
+  .goods-modal .gm-part-date {
     font-family: var(--folio-mono);
     font-size: 0.74rem;
     color: var(--folio-muted);
     white-space: nowrap;
   }
 
-  :global(.gm-part-amount) {
+  .goods-modal .gm-part-amount {
     font-family: var(--folio-mono);
     font-size: 0.78rem;
     color: var(--folio-ink);
@@ -800,37 +824,79 @@ const totalCount = groups.reduce((acc, g) => acc + g.items.length, 0);
   }
 
   @media (max-width: 640px) {
-    .me-cat-title {
+    .me-goods .me-cat-title {
       font-size: 1.42rem;
     }
 
-    .goods-grid {
+    .me-goods .me-cat-filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-bottom: 2px;
+    }
+
+    .me-goods .me-cat-filters::-webkit-scrollbar {
+      display: none;
+    }
+
+    .me-goods .me-filter-btn {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+    }
+
+    .me-goods .goods-grid {
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
-    .goods-card {
+    .me-goods .goods-card {
       padding: 12px 12px 14px;
     }
 
-    .goods-stage {
+    .me-goods .goods-stage {
       height: 112px;
     }
 
-    .goods-img {
+    .me-goods .goods-img {
       max-height: 94px;
     }
 
-    .goods-title {
+    .me-goods .goods-date {
+      font-size: 0.71rem;
+    }
+
+    .me-goods .goods-comp-badge {
+      font-size: 0.62rem;
+      padding: 1px 5px;
+    }
+
+    .me-goods .goods-title {
       font-size: 0.9rem;
     }
 
-    :global(.gm-part-row) {
-      grid-template-columns: 64px minmax(0, 1fr) auto;
-      gap: 6px;
+    .goods-modal {
+      width: calc(100vw - 20px);
+      max-height: 85svh;
     }
 
-    :global(.gm-part-date) {
+    .goods-modal .gm-inner {
+      padding: 18px 16px calc(20px + env(safe-area-inset-bottom, 0px));
+      max-height: 85svh;
+    }
+
+    .goods-modal .gm-title {
+      font-size: 1.06rem;
+    }
+
+    .goods-modal .gm-part-row {
+      grid-template-columns: 60px minmax(0, 1fr) auto;
+      gap: 6px;
+      font-size: 0.8rem;
+    }
+
+    .goods-modal .gm-part-date {
       display: none;
     }
   }
