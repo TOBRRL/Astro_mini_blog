@@ -7,20 +7,45 @@ interface Props {
 }
 
 const { title, archive } = Astro.props;
-const { overviewGroups, overviewTotal, categories } = archive;
+const { categories } = archive;
+
+// 「摄入中」自动同步 书籍 / 音乐剧 / 游戏 中最新年份的第一条（最新日期条目）
+const intakeSpecs = [
+  { catName: "书籍", status: "在读", isSquare: false },
+  { catName: "音乐剧", status: "在听", isSquare: true },
+  { catName: "游戏", status: "在玩", isSquare: false },
+] as const;
+
+const intakeItems = intakeSpecs
+  .map((spec) => {
+    const cat = categories.find((c) => c.category === spec.catName);
+    const latestYearGroup = cat?.years?.[0];
+    const latestItem = latestYearGroup?.items?.[0];
+    if (!cat || !latestYearGroup || !latestItem) return null;
+    return {
+      category: spec.catName,
+      status: spec.status,
+      isSquare: spec.isSquare,
+      stamp: cat.stamp,
+      year: latestYearGroup.year,
+      title: latestItem.title,
+      creator: latestItem.creator,
+      cover: latestItem.cover,
+      note: latestItem.note,
+    };
+  })
+  .filter((x): x is NonNullable<typeof x> => x !== null);
 ---
 
 <section class="me-media" data-me-media>
   <header class="me-cat-header">
     <div class="me-cat-top">
       <h1 class="me-cat-title">{title}</h1>
-      <span class="me-cat-total" data-media-summary>
-        正在进行 · {overviewTotal} 项
-      </span>
+      <span class="me-cat-total" data-media-summary hidden></span>
     </div>
 
     <div class="me-cat-toolbar">
-      <div class="me-cat-filters" role="tablist" aria-label="摄入视图切换">
+      <div class="me-cat-filters" role="tablist" aria-label="媒体视图切换">
         <button
           type="button"
           role="tab"
@@ -28,10 +53,9 @@ const { overviewGroups, overviewTotal, categories } = archive;
           class="me-filter-btn is-active"
           data-media-tab="__overview__"
           data-tab-unit="项"
-          data-tab-prefix="正在进行 · "
+          data-tab-prefix=""
         >
           <span>摄入中</span>
-          <span class="btn-cnt">{String(overviewTotal).padStart(2, "0")}</span>
         </button>
 
         {
@@ -66,42 +90,50 @@ const { overviewGroups, overviewTotal, categories } = archive;
     </div>
   </header>
 
-  {/* Panel 0: 总览（正在看 / 正在读 / 正在听 / 正在玩） */}
+  {/* Panel 0: 摄入中（方案 C：迷你封面手账清单，自动同步书籍/音乐剧/游戏最新日期一条） */}
   <div class="me-media-panel" data-media-panel="__overview__">
     {
-      overviewGroups.map((group) => (
-        <div class="me-group-block" data-ov-group={group.category}>
-          <div class="me-group-head">
-            <h2 class="me-group-title">{group.category}</h2>
-            <span class="me-group-cnt" data-group-cnt>
-              {group.items.length}
-            </span>
-          </div>
+      intakeItems.length > 0 ? (
+        <div class="intake-ledger">
+          {intakeItems.map((it) => (
+            <button
+              type="button"
+              class="intake-row"
+              data-jump-tab={it.category}
+              title={`查看全部${it.category}`}
+            >
+              <div class:list={["intake-thumb", { "is-sq": it.isSquare }]}>
+                <div class="intake-fallback" aria-hidden={Boolean(it.cover)}>
+                  <span>{it.stamp}</span>
+                </div>
+                {it.cover && (
+                  <img
+                    class="intake-img"
+                    src={it.cover}
+                    alt={it.title}
+                    loading="eager"
+                    decoding="async"
+                    referrerpolicy="no-referrer"
+                    onerror="this.style.display='none'"
+                  />
+                )}
+              </div>
 
-          <ul class="me-ledger-list">
-            {group.items.map((it) => {
-              const hay = `${group.category} ${it.title} ${it.sub} ${it.meta} ${it.note}`.toLowerCase();
-              return (
-                <li class="me-ledger-item" data-search-hay={hay}>
-                  <div class="me-ledger-static">
-                    <div class="me-row-main">
-                      <span class="me-row-title">{it.title}</span>
-                      {it.sub && <span class="me-row-sub">{it.sub}</span>}
-                      {it.note && <span class="me-row-note">{it.note}</span>}
-                    </div>
-                    {it.meta && <span class="me-row-meta">{it.meta}</span>}
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
+              <span class="intake-cat">{it.category}</span>
+
+              <div class="intake-main">
+                <span class="intake-title">{it.title}</span>
+                {it.creator && <span class="intake-sub">{it.creator}</span>}
+              </div>
+
+              <span class="intake-state">
+                {it.status} · {it.year}
+              </span>
+            </button>
+          ))}
         </div>
-      ))
-    }
-
-    {
-      overviewGroups.length === 0 && (
-        <p class="me-cat-empty">目前暂无正在进行中的记录。</p>
+      ) : (
+        <p class="me-cat-empty">目前暂无正在摄入中的记录。</p>
       )
     }
   </div>
@@ -292,12 +324,24 @@ const { overviewGroups, overviewTotal, categories } = archive;
       });
 
       if (summaryEl) {
-        summaryEl.textContent = `${prefix}${visibleTotal} ${unit}`;
+        summaryEl.hidden = isOverview;
+        if (!isOverview) {
+          summaryEl.textContent = `${prefix}${visibleTotal} ${unit}`;
+        }
       }
       if (emptyEl) {
-        emptyEl.hidden = !activePanelHasBaseItems || visibleTotal > 0;
+        emptyEl.hidden = isOverview || !activePanelHasBaseItems || visibleTotal > 0;
       }
     };
+
+    // Clicking any row in 「摄入中」 jumps directly to that category tab
+    root.querySelectorAll<HTMLButtonElement>("[data-jump-tab]").forEach((row) => {
+      row.addEventListener("click", () => {
+        const target = row.dataset.jumpTab;
+        const targetBtn = tabs.find((b) => b.dataset.mediaTab === target);
+        targetBtn?.click();
+      });
+    });
 
     tabs.forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -528,95 +572,122 @@ const { overviewGroups, overviewTotal, categories } = archive;
     display: none !important;
   }
 
-  /* ---- 总览：清爽在看/在听列表 ---- */
-  .me-group-block {
-    margin-top: 26px;
-  }
-
-  .me-group-head {
+  /* ---- 摄入中：迷你封面手账清单（方案 C） ---- */
+  .intake-ledger {
+    margin-top: 22px;
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    padding-bottom: 8px;
-    border-bottom: 1px solid var(--folio-rule);
+    flex-direction: column;
   }
 
-  .me-group-title {
-    margin: 0;
-    font-family: var(--folio-sans);
-    font-size: 0.84rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
+  .intake-row {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 14px 6px;
+    border: 0;
+    border-bottom: 1px solid var(--folio-rule-soft);
+    background: transparent;
+    color: var(--folio-ink);
+    text-align: left;
+    cursor: pointer;
+    transition: background-color 0.16s ease;
+  }
+
+  .intake-row:first-child {
+    border-top: 1px solid var(--folio-rule-soft);
+  }
+
+  @media (hover: hover) {
+    .intake-row:hover {
+      background-color: var(--folio-surface-hover);
+    }
+    .intake-row:hover .intake-title {
+      color: var(--folio-bronze);
+    }
+  }
+
+  .intake-thumb {
+    position: relative;
+    width: 46px;
+    height: 62px;
+    flex-shrink: 0;
+    border: 1px solid var(--folio-rule);
+    background-color: var(--folio-quote-bg);
+    overflow: hidden;
+  }
+
+  .intake-thumb.is-sq {
+    width: 48px;
+    height: 48px;
+  }
+
+  .intake-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--folio-mono);
+    font-size: 0.5rem;
+    letter-spacing: 0.06em;
     color: var(--folio-bronze);
   }
 
-  .me-group-cnt {
+  .intake-img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .intake-cat {
+    width: 54px;
+    flex-shrink: 0;
     font-family: var(--folio-mono);
     font-size: 0.76rem;
-    color: var(--folio-muted);
+    color: var(--folio-bronze);
   }
 
-  .me-ledger-list {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .me-ledger-item {
-    border-bottom: 1px solid var(--folio-rule-soft);
-  }
-
-  .me-ledger-static {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 4px;
-    color: var(--folio-ink);
-  }
-
-  .me-row-main {
+  .intake-main {
+    flex: 1;
+    min-width: 0;
     display: flex;
     flex-wrap: wrap;
     align-items: baseline;
-    gap: 4px 12px;
-    min-width: 0;
+    gap: 2px 10px;
   }
 
-  .me-row-title {
+  .intake-title {
     font-family: var(--folio-serif);
     font-size: 1.02rem;
-    font-weight: 560;
+    font-weight: 580;
     color: var(--folio-ink);
+    transition: color 0.16s ease;
   }
 
-  .me-row-sub {
-    font-family: var(--folio-sans);
-    font-size: 0.8rem;
-    color: var(--folio-muted);
-  }
-
-  .me-row-sub::before {
-    content: "· ";
-  }
-
-  .me-row-note {
+  .intake-sub {
     font-family: var(--folio-sans);
     font-size: 0.82rem;
     color: var(--folio-muted);
   }
 
-  .me-row-note::before {
-    content: "— ";
-    color: var(--folio-faint);
+  .intake-sub::before {
+    content: "· ";
   }
 
-  .me-row-meta {
+  .intake-state {
     flex-shrink: 0;
     font-family: var(--folio-mono);
-    font-size: 0.78rem;
-    color: var(--folio-bronze);
+    font-size: 0.76rem;
+    color: var(--folio-muted);
     white-space: nowrap;
+  }
+
+  .me-cat-total[hidden] {
+    display: none !important;
   }
 
   /* ---- 历年分类 8 列微缩邮票封面墙（Option C：~84px 宽 + 极简一行片名 + 悬停详情气泡） ---- */
