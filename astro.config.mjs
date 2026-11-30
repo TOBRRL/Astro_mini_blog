@@ -22,6 +22,13 @@ export default defineConfig({
   integrations: [mdx(), sitemap({ customPages: [new URL("aosbody/", SITE_URL).href] })],
   vite: {
     plugins: [tailwindcss()],
+    build: {
+      // A prefetched menu document should already contain its small page styles.
+      // Larger shared stylesheets and the blog UI script can be cached across pages.
+      assetsInlineLimit(file, content) {
+        if (file.endsWith(".css")) return content.length <= 9 * 1024;
+      },
+    },
   },
   fonts: [
     {

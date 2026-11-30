@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Module 7: 「酱料女皇」 Weekly Cooking Reference System
+   ========================================================================== */
+
+.folio-article-grid.is-recipe {
+  grid-template-columns: 288px minmax(0, 1fr);
+}
+
+.recipe-prep-block {
+  border-top: 1.5px solid var(--folio-ink);
+  padding-top: 10px;
+}
+
+.recipe-prep-block.is-sauce {
+  border-top: 2.5px solid var(--folio-bronze);
+}
+
+.recipe-prep-heading {
+  margin: 0 0 10px;
+  font-family: var(--folio-serif);
+  font-size: 0.96rem;
+  font-weight: 600;
+  color: var(--folio-ink);
+}
+
+.recipe-prep-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.recipe-prep-list li {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--folio-rule-soft);
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+.recipe-prep-name {
+  color: var(--folio-body);
+}
+
+.recipe-prep-amt {
+  font-weight: 600;
+  color: var(--folio-ink);
+  text-align: right;
+  flex-shrink: 0;
+}
+
+.recipe-prep-block.is-sauce .recipe-prep-amt {
+  color: var(--folio-bronze);
+}
+
+.recipe-spec-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: -12px 0 26px;
+  padding: 10px 16px;
+  background-color: var(--folio-quote-bg);
+  border: 1px solid var(--folio-rule-soft);
+  font-size: 0.86rem;
+  color: var(--folio-muted);
+}
+
+/* Tappable Step Cards inside Recipe Prose */
+.recipe-step {
+  position: relative;
+  padding: 16px 16px 18px 48px;
+  margin: 0 -16px 8px;
+  border-top: 1px solid var(--folio-rule-soft);
+  cursor: pointer;
+  transition: background-color 0.18s ease;
+}
+
+.recipe-step:hover {
+  background-color: var(--folio-quote-bg);
+}
+
+.recipe-step.is-current {
+  background-color: var(--folio-surface-hover);
+  box-shadow: inset 3.5px 0 0 var(--folio-bronze);
+}
+
+.recipe-step-num {
+  position: absolute;
+  left: 14px;
+  top: 17px;
+  font-family: var(--folio-mono);
+  font-size: 0.98rem;
+  font-weight: 600;
+  color: var(--folio-bronze);
+}
+
+.recipe-step-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
+}
+
+.recipe-step-title {
+  margin: 0 !important;
+  padding: 0 !important;
+  font-family: var(--folio-serif);
+  font-size: 1.14rem !important;
+  font-weight: 600;
+  color: var(--folio-ink);
+}
+
+.recipe-step-title::before {
+  display: none !important;
+}
+
+.recipe-step-badge {
+  display: none;
+  font-family: var(--folio-sans);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--folio-bronze);
+  flex-shrink: 0;
+}
+
+.recipe-step.is-current .recipe-step-badge {
+  display: inline;
+}
+
+.recipe-step p {
+  margin: 0.35em 0;
+}
+
+.recipe-review-box {
+  margin-top: 28px;
+  padding: 14px 18px;
+  background-color: var(--folio-quote-bg);
+  border-left: 3px solid var(--folio-bronze);
+  font-size: 0.92rem;
+  line-height: 1.75;
+}
+
+.recipe-review-box strong {
+  font-family: var(--folio-serif);
+  color: var(--folio-ink);
+}
+
+/* Mobile Kitchen Bar (Wake Lock + Collapsible Prep Card) */
+.recipe-kitchen-bar {
+  display: none;
+}
+
+.recipe-mob-prep {
+  display: none;
+}
+
+@media (max-width: 899px) {
+  .folio-article-grid.is-recipe {
+    display: block;
+  }
+
+  .recipe-kitchen-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 -18px 20px;
+    padding: 10px 18px;
+    background-color: var(--folio-quote-bg);
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .recipe-kitchen-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--folio-mono);
+    font-size: 0.8rem;
+    color: var(--folio-muted);
+  }
+
+  .recipe-kitchen-meta .ep-code {
+    font-weight: 600;
+    color: var(--folio-bronze);
+  }
+
+  .wakelock-btn {
+    padding: 4px 11px;
+    border: 1px solid var(--folio-rule);
+    background-color: transparent;
+    color: var(--folio-ink);
+    font-family: var(--folio-sans);
+    font-size: 0.76rem;
+    font-weight: 550;
+    cursor: pointer;
+    transition:
+      background-color 0.18s ease,
+      color 0.18s ease;
+  }
+
+  .wakelock-btn[aria-pressed="true"] {
+    background-color: var(--folio-ink);
+    border-color: var(--folio-ink);
+    color: var(--folio-bg);
+  }
+
+  .recipe-mob-prep {
+    display: block;
+    position: relative;
+    margin: 0 0 24px;
+    padding: 12px 14px;
+    background-color: var(--folio-quote-bg);
+    border: 1px solid var(--folio-rule);
+  }
+
+  .recipe-mob-prep summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--folio-sans);
+    font-size: 0.86rem;
+    font-weight: 600;
+    color: var(--folio-ink);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .recipe-mob-prep summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .recipe-mob-prep summary::after {
+    content: "[ − ]";
+    font-family: var(--folio-mono);
+    font-size: 0.74rem;
+    color: var(--folio-bronze);
+  }
+
+  .recipe-mob-prep:not([open]) summary::after {
+    content: "[ + ]";
+    color: var(--folio-muted);
+  }
+
+  .recipe-mob-prep-body {
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--folio-rule-soft);
+    font-size: 0.84rem;
+    line-height: 1.65;
+  }
+
+  .recipe-mob-prep-body p {
+    margin: 4px 0;
+  }
+
+  .recipe-mob-prep-body .sauce-hl {
+    color: var(--folio-bronze);
+    font-weight: 560;
+  }
+
+  .recipe-step {
+    padding: 14px 10px 16px 40px;
+    margin: 0 -10px 6px;
+  }
+
+  .recipe-step-num {
+    left: 10px;
+    top: 15px;
+  }
+}

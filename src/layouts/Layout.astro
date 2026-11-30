@@ -8,12 +8,14 @@ interface Props {
   title?: string;
   description?: string;
   image?: ImageMetadata;
+  stylesheet?: string;
 }
 
 const {
   title = SITE_TITLE,
   description = SITE_DESCRIPTION,
   image = FallbackImage,
+  stylesheet,
 } = Astro.props;
 
 const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.html";
@@ -21,7 +23,7 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
 
 <!doctype html>
 <html lang="zh-CN">
-  <Head title={title} description={description} image={image} />
+  <Head title={title} description={description} image={image} stylesheet={stylesheet} />
   <body>
     {
       !isHomePage && (
@@ -67,68 +69,7 @@ const isHomePage = Astro.url.pathname === "/" || Astro.url.pathname === "/index.
       )
     }
 
-    <script is:inline>
-      (function () {
-        var rafPending = false;
-
-        function updateScrollState() {
-          rafPending = false;
-          var scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
-          var docHeight =
-            document.documentElement.scrollHeight - document.documentElement.clientHeight;
-          var ratio = docHeight > 40 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
-          var pctStr = (ratio * 100).toFixed(1) + "%";
-
-          var topBar = document.querySelector("[data-read-progress]");
-          if (topBar) {
-            topBar.style.width = docHeight > 120 ? pctStr : "0%";
-          }
-
-          var btnBar = document.querySelector("[data-backtop-progress]");
-          if (btnBar) {
-            btnBar.style.width = pctStr;
-          }
-
-          var scrolled = scrollTop > 280;
-          var backBtn = document.querySelector("[data-backtop]");
-          if (backBtn) backBtn.classList.toggle("is-visible", scrolled);
-        }
-
-        function onScroll() {
-          if (!rafPending) {
-            rafPending = true;
-            window.requestAnimationFrame(updateScrollState);
-          }
-        }
-
-        function bindGlobalScrollControls() {
-          function goTop() {
-            window.scrollTo({ top: 0, behavior: "smooth" });
-          }
-
-          document
-            .querySelectorAll("[data-backtop], [data-scroll-top]")
-            .forEach(function (el) {
-              if (el.dataset.bound === "1") return;
-              el.dataset.bound = "1";
-              el.addEventListener("click", goTop);
-            });
-
-          updateScrollState();
-          if (!window.__accireScrollListenerBound) {
-            window.__accireScrollListenerBound = true;
-            window.addEventListener("scroll", onScroll, { passive: true });
-            window.addEventListener("resize", onScroll, { passive: true });
-            document.addEventListener("visibilitychange", function () {
-              document.documentElement.classList.toggle("is-tab-hidden", document.hidden);
-            });
-          }
-        }
-
-        bindGlobalScrollControls();
-        document.addEventListener("astro:page-load", bindGlobalScrollControls);
-      })();
-    </script>
+    <script src="../scripts/blog-ui.js"></script>
   </body>
 </html>
 

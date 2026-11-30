@@ -1,0 +1,328 @@
+/* ==========================================================================
+   Prose & Markdown Specimen Typography (.folio-prose)
+   ========================================================================== */
+
+.folio-prose {
+  font-family: var(--folio-sans);
+  font-size: 1.02rem;
+  line-height: 1.86;
+  color: var(--folio-body);
+  word-break: break-word;
+}
+
+/* Hide duplicate top H1 if Markdown body repeats frontmatter title */
+.folio-prose > h1:first-child {
+  display: none;
+}
+
+.folio-prose p {
+  margin: 1.15em 0;
+}
+
+.folio-prose strong {
+  font-weight: 600;
+  color: var(--folio-ink);
+}
+
+.folio-prose em {
+  font-style: italic;
+}
+
+.folio-prose a {
+  color: var(--folio-ink);
+  text-decoration: underline;
+  text-decoration-color: var(--folio-bronze);
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.folio-prose a:hover {
+  color: var(--folio-bronze);
+}
+
+.folio-prose :is(h1, h2, h3, h4, h5, h6) {
+  font-family: var(--folio-serif);
+  font-weight: 600;
+  line-height: 1.38;
+  color: var(--folio-ink);
+  margin: 2.2em 0 0.75em;
+}
+
+.folio-prose h2,
+.folio-prose summary.h2 {
+  font-size: 1.38rem;
+}
+
+.folio-prose h3,
+.folio-prose summary.h3 {
+  font-size: 1.16rem;
+}
+
+.folio-prose h4,
+.folio-prose summary.h4 {
+  font-size: 1.04rem;
+}
+
+.folio-prose h5,
+.folio-prose h6 {
+  font-size: 0.96rem;
+  color: var(--folio-muted);
+}
+
+/* Foldable + Headings (<details> / <summary>) */
+.folio-prose details {
+  margin: 1.8em 0;
+  border-bottom: 1px solid var(--folio-rule-soft);
+  padding-bottom: 0.8em;
+}
+
+.folio-prose summary {
+  font-family: var(--folio-serif);
+  font-weight: 600;
+  color: var(--folio-ink);
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 0.4em 0 0.7em;
+  user-select: none;
+}
+
+.folio-prose summary::-webkit-details-marker {
+  display: none;
+}
+
+.folio-prose summary::after {
+  content: "[ − ]";
+  font-family: var(--folio-mono);
+  font-size: 0.76rem;
+  font-weight: 400;
+  color: var(--folio-bronze);
+  flex-shrink: 0;
+}
+
+.folio-prose details:not([open]) summary::after {
+  content: "[ + ]";
+  color: var(--folio-muted);
+}
+
+/* Blockquote */
+.folio-prose blockquote {
+  margin: 1.6em 0;
+  padding: 14px 20px;
+  border-left: 2.5px solid var(--folio-bronze);
+  background-color: var(--folio-quote-bg);
+  font-family: var(--folio-serif);
+  font-size: 0.98rem;
+  line-height: 1.8;
+  color: var(--folio-ink);
+}
+
+.folio-prose blockquote p {
+  margin: 0.4em 0;
+}
+
+.folio-prose blockquote blockquote {
+  margin: 0.8em 0 0.2em;
+  border-left-color: var(--folio-rule);
+}
+
+/* Lists */
+.folio-prose ul,
+.folio-prose ol {
+  margin: 0.9em 0;
+  padding-left: 1.45em;
+}
+
+.folio-prose ul {
+  list-style-type: square;
+}
+
+.folio-prose ol {
+  list-style-type: decimal;
+}
+
+.folio-prose li {
+  margin: 0.4em 0;
+}
+
+.folio-prose li::marker {
+  color: var(--folio-bronze);
+}
+
+/* Inline Code */
+.folio-prose :not(pre) > code {
+  font-family: var(--folio-mono);
+  font-size: 0.88em;
+  padding: 2px 6px;
+  background-color: var(--folio-code-bg);
+  border: 1px solid var(--folio-code-border);
+  border-radius: 0;
+  color: var(--folio-bronze);
+}
+
+/* Fenced & Indented Code Specimen Blocks + Shiki Dual Theme */
+.code-specimen {
+  position: relative;
+  margin: 1.75em 0;
+  border: 1px solid var(--folio-code-border);
+  background-color: var(--folio-code-bg);
+}
+
+.code-specimen-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px;
+  border-bottom: 1px solid var(--folio-code-border);
+  font-family: var(--folio-mono);
+  font-size: 0.76rem;
+  color: var(--folio-muted);
+}
+
+.code-copy-btn {
+  padding: 1px 6px;
+  border: 0;
+  background: transparent;
+  font-family: var(--folio-sans);
+  font-size: 0.76rem;
+  color: var(--folio-muted);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.code-copy-btn:hover {
+  color: var(--folio-ink);
+}
+
+.code-specimen.is-plain .code-specimen-bar {
+  display: none;
+}
+
+.code-specimen.is-plain .code-copy-floating {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  padding: 2px 6px;
+  border: 0;
+  background-color: var(--folio-code-bg);
+  font-family: var(--folio-sans);
+  font-size: 0.74rem;
+  color: var(--folio-muted);
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.16s ease, color 0.16s ease;
+}
+
+@media (hover: hover) {
+  .code-specimen.is-plain:hover .code-copy-floating {
+    opacity: 1;
+  }
+}
+
+.code-specimen.is-plain .code-copy-floating:hover {
+  color: var(--folio-ink);
+}
+
+.folio-prose pre {
+  margin: 1.4em 0;
+  padding: 14px 18px;
+  overflow-x: auto;
+  background-color: var(--folio-code-bg) !important;
+  border: 1px solid var(--folio-code-border);
+  border-radius: 0;
+  font-family: var(--folio-mono);
+  font-size: 0.88rem;
+  line-height: 1.72;
+  color: var(--folio-body);
+}
+
+.folio-prose pre[data-language="plaintext"] {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.code-specimen pre {
+  margin: 0;
+  border: 0;
+}
+
+.folio-prose pre code {
+  font-family: var(--folio-mono);
+  background: transparent;
+  border: 0;
+  padding: 0;
+  color: inherit;
+}
+
+/* Shiki dual-theme token binding */
+.astro-code,
+.astro-code span {
+  color: var(--shiki-light, var(--folio-body));
+  background-color: transparent !important;
+}
+
+.dark .astro-code,
+.dark .astro-code span {
+  color: var(--shiki-dark, var(--folio-body));
+  background-color: transparent !important;
+}
+
+/* Three-Line Editorial Table */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin: 1.8em 0;
+}
+
+.folio-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  border-top: 2px solid var(--folio-ink);
+  border-bottom: 1.5px solid var(--folio-ink);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.folio-prose th {
+  padding: 10px 14px;
+  text-align: left;
+  font-weight: 600;
+  color: var(--folio-ink);
+  border-bottom: 1px solid var(--folio-rule);
+  white-space: nowrap;
+}
+
+.folio-prose td {
+  padding: 10px 14px;
+  vertical-align: top;
+  color: var(--folio-body);
+  border-bottom: 1px solid var(--folio-rule-soft);
+}
+
+.folio-prose tr:last-child td {
+  border-bottom: 0;
+}
+
+.folio-prose hr {
+  border: 0;
+  border-top: 1px solid var(--folio-rule);
+  margin: 2.6em 0;
+}
+
+/* Diptych helper for 2-up side-by-side contact photos */
+.folio-diptych {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin: 2em 0;
+}
+
+@media (max-width: 600px) {
+  .folio-diptych {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}

@@ -1,4 +1,7 @@
 ---
+import "../../styles/article.css";
+import "../../styles/prose.css";
+import recipeStyles from "../../styles/recipe.css?url&no-inline";
 import { type CollectionEntry, render } from "astro:content";
 import ArticleImages from "../../components/ArticleImages.astro";
 import Layout from "../../layouts/Layout.astro";
@@ -119,6 +122,7 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
   title={`${post.data.title} · ACCIRE`}
   description={post.data.description}
   image={post.data.image}
+  stylesheet={isRecipe ? recipeStyles : undefined}
 >
   {/* Mobile Top Bar: Kitchen Wake-Lock Mode for Recipes, or Collapsed Film Strip for Essays */}
   {

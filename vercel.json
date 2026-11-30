@@ -1,5 +1,11 @@
 {
   "trailingSlash": true,
+  "headers": [
+    {
+      "source": "/blog/:menu(notes|tags|me|me/media|me/uses|me/links|me/about)?/",
+      "headers": [{ "key": "Cache-Control", "value": "public, max-age=120, must-revalidate" }]
+    }
+  ],
   "redirects": [
     { "source": "/tags", "destination": "/blog/tags/", "permanent": true },
     { "source": "/tags/:tag", "destination": "/blog/tags/:tag/", "permanent": true },
