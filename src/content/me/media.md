@@ -161,12 +161,92 @@ updated: "2026-11-29"
 - 生化危机：爆发夜 | Zach Cregger | tt35538033
 
 ## 书籍
-### 2026
-- 三体 | 刘慈欣
+### 2016
+- 边城 | 沈从文
 
-## 音乐
-### 2026
-- Time | Hans Zimmer
+## 音乐剧
+### 2016
+- 猫 | Andrew Lloyd Webber | https://is1-ssl.mzstatic.com/image/thumb/Music221/v4/a6/83/30/a68330af-a39f-44ad-124d-4a7aa31415b7/42283941526.jpg/600x600bb.jpg
+- 音乐之声 | Rodgers & Hammerstein | https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a0/ed/16/a0ed16c5-87b6-10cd-c528-baa75475d1bb/20CRGIM25364.rgb.jpg/600x600bb.jpg
+
+### 2022
+- 摇滚莫扎特 | Dove Attia / Albert Cohen | https://is1-ssl.mzstatic.com/image/thumb/Music114/v4/c2/1e/d4/c21ed43c-2cf8-d315-20bc-44b1d22b2c0a/cover_10147953.jpg/600x600bb.jpg
+- 摇滚红与黑 | Albert Cohen | https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/4a/99/49/4a994934-221f-de9e-7517-81e6e8d2f65f/cover.jpg/600x600bb.jpg
+- 悲惨世界 | Claude-Michel Schönberg | https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/de/d8/5e/ded85eb3-509a-53e7-e3f1-16fbfcd60c64/825646943937.jpg/600x600bb.jpg
+
+### 2023
+- 汉密尔顿 | Lin-Manuel Miranda | https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/38/a0/07/38a007fe-dc73-56af-082c-5668aab3e466/075679909183.jpg/600x600bb.jpg
+
+## 歌曲专辑
+### 2014
+- 意外 | 薛之谦
+- 寻雾启示 | 许嵩
+- 自定义 | 许嵩
+
+### 2015
+- 唱游 | 王菲
+- 不如吃茶去 | 许嵩
+- 苏格拉没有底 | 许嵩
+
+### 2016
+- 青年晚报 | 许嵩
+- 王菲（2001） | 王菲
+
+### 2017
+- 昆明湖 | 后弦
+- 编号89757 | 林俊杰
+- 第二天堂 | 林俊杰
+- 八度空间 | 周杰伦
+- 范特西 | 周杰伦 | https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/a4/f2/f0/a4f2f0d4-cc80-d1a0-7f20-a0cc842a523c/JAY.jpg/600x600bb.jpg
+
+### 2018
+- 伟大的渺小 | 林俊杰
+- JJ陆 | 林俊杰
+- 曹操 | 林俊杰 | https://is1-ssl.mzstatic.com/image/thumb/Music49/v4/eb/94/31/eb9431a3-8e83-765b-79c2-b1c8b30422eb/dj.iygachdx.jpg/600x600bb.jpg
+- 七里香 | 周杰伦
+- 叶惠美 | 周杰伦
+
+### 2019
+- 学不会 | 林俊杰
+- 她说·概念自选辑 | 林俊杰 | https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/4f/55/6d/4f556da8-f58c-982d-6dd9-3515d33b354f/mzm.awewpcjt.jpg/600x600bb.jpg
+- 100天 | 林俊杰
+- 依然范特西 | 周杰伦
+- 11月的萧邦 | 周杰伦
+
+### 2020
+- 和自己对话 | 林俊杰
+- 新地球 | 林俊杰
+- 因你而在 | 林俊杰
+- 魔杰座 | 周杰伦
+- 我很忙 | 周杰伦
+
+### 2021
+- 幸存者·如你 | 林俊杰
+- 哎呦，不错哦 | 周杰伦
+- 12新作 | 周杰伦
+- 跨时代 | 周杰伦
+
+### 2022
+- A.I. 爱 | 王力宏
+- 火力全开 | 王力宏
+- 十八般武艺 | 王力宏
+- 心·跳 | 王力宏
+- 改变自己 | 王力宏
+- 盖世英雄 | 王力宏
+- 心中的日月 | 王力宏
+- 唯一 | 王力宏
+- 危险世界 | 方大同
+
+### 2023
+- 重拾_快乐 | 林俊杰
+- 黑色柳丁 | 陶喆
+- I'm OK | 陶喆 | https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/d0/77/fc/d077fcf8-6a17-e7ea-6c91-6cf40ad39d81/825646245383.jpg/600x600bb.jpg
+- 陶喆 | 陶喆 | https://is1-ssl.mzstatic.com/image/thumb/Music125/v4/dd/bb/bd/ddbbbda1-9408-72b2-4c0b-943e648be6c1/190295574086.jpg/600x600bb.jpg
+- 神经质 | 丁世光
+
+### 2024
+- 花 | 藤井风 | https://is1-ssl.mzstatic.com/image/thumb/Music116/v4/31/21/fd/3121fdd7-fc33-54d4-ad00-8bc0a84f8f47/23UM1IM34953.rgb.jpg/600x600bb.jpg
+- HELP EVER HURT NEVER | 藤井风 | 含《死ぬのがいいわ》（不如死去） | https://is1-ssl.mzstatic.com/image/thumb/Music124/v4/96/4e/5b/964e5b6e-4766-63ba-7e50-9f8a5bd0569e/20UMGIM17280.rgb.jpg/600x600bb.jpg
 
 ## 游戏
 ### 2020

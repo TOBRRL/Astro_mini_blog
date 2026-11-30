@@ -359,6 +359,9 @@ function inferMediaSpec(cat: string): {
   if (cat.includes("书") || cat.includes("阅读") || cat.includes("漫")) {
     return { unit: "本", aspect: "book", stamp: "BOOK" };
   }
+  if (cat.includes("音乐剧") || cat.includes("舞台")) {
+    return { unit: "部", aspect: "square", stamp: "MUSICAL" };
+  }
   if (cat.includes("音") || cat.includes("歌") || cat.includes("专") || cat.includes("播客")) {
     return { unit: "张", aspect: "square", stamp: "ALBUM" };
   }

@@ -308,19 +308,26 @@ async function resolveGameCover(title, creator, manualHint) {
 }
 
 /**
- * 4. Music -> Apple Music (iTunes Search API HK/US/JP -> 600x600bb mzstatic CDN)
+ * 4. Music -> Apple Music (iTunes Search API HK/TW/US/JP -> 600x600bb mzstatic CDN)
  */
 async function resolveMusicCover(title, creator) {
   const term = `${title} ${creator || ""}`.trim();
-  for (const country of ["hk", "us", "jp"]) {
+  for (const country of ["hk", "tw", "us", "jp"]) {
     for (const entity of ["album", "song"]) {
       const data = await fetchJson(
-        `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=${entity}&limit=5`,
+        `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&country=${country}&entity=${entity}&limit=8`,
         { "User-Agent": BROWSER_UA },
       );
-      const hit = (data?.results || []).find((r) => r?.artworkUrl100);
-      if (hit?.artworkUrl100) {
-        return String(hit.artworkUrl100).replace(/\/\d+x\d+bb\./, "/600x600bb.");
+      const list = (data?.results || []).filter((r) => r?.artworkUrl100);
+      if (!list.length) continue;
+      // Prefer full studio albums over "- Single" / "Live" / "Reimagined" when searching albums
+      const preferred =
+        entity === "album"
+          ? list.find((r) => !/\b(single|live|reimagined|karaoke|instrumental)\b/i.test(r.collectionName || "")) ||
+            list[0]
+          : list[0];
+      if (preferred?.artworkUrl100) {
+        return String(preferred.artworkUrl100).replace(/\/\d+x\d+bb\./, "/600x600bb.");
       }
     }
   }
