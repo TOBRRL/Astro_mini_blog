@@ -77,3 +77,14 @@ if ("requestIdleCallback" in window) {
 } else {
   setTimeout(prefetchMenus, 0);
 }
+
+// Auto-expand folded <details> sections when printing / saving PDF, then restore
+let closedBeforePrint = [];
+window.addEventListener("beforeprint", () => {
+  closedBeforePrint = Array.from(document.querySelectorAll(".folio-prose details:not([open])"));
+  for (const d of closedBeforePrint) d.open = true;
+});
+window.addEventListener("afterprint", () => {
+  for (const d of closedBeforePrint) d.open = false;
+  closedBeforePrint = [];
+});

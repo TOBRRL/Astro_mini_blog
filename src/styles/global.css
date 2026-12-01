@@ -921,3 +921,110 @@ summary:focus-visible {
     box-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
   }
 }
+
+/* ==========================================================================
+   Editorial Print / Save-as-PDF Stylesheet (@media print)
+   ========================================================================== */
+
+@media print {
+  :root,
+  .dark {
+    --folio-bg: #ffffff;
+    --folio-quote-bg: #f7f5f0;
+    --folio-code-bg: #f6f4ef;
+    --folio-code-border: #d4cec3;
+    --folio-ink: #121110;
+    --folio-body: #22201e;
+    --folio-muted: #666057;
+    --folio-rule: #ccc6bc;
+    --folio-rule-soft: #e3ded5;
+    --folio-bronze: #85663b;
+  }
+
+  @page {
+    margin: 16mm 18mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #22201e !important;
+    font-size: 11pt;
+  }
+
+  .folio-dot-ocean,
+  .folio-progress-track,
+  .folio-ruler,
+  .folio-header,
+  .folio-backtop,
+  .folio-article-rail,
+  .folio-fold-all-btn,
+  .folio-heading-anchor,
+  .code-copy-btn,
+  .code-copy-floating,
+  .folio-zoom-badge,
+  .folio-fig-zoom,
+  .folio-topic-drawer-wrap,
+  .folio-page-foot,
+  .wakelock-btn,
+  .me-rail,
+  .me-mob-bar,
+  .notes-strip-sec,
+  dialog {
+    display: none !important;
+  }
+
+  .folio-shell,
+  .folio-article-main,
+  .folio-article-measure,
+  .me-main {
+    max-width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  .folio-article-grid,
+  .me-grid {
+    display: block !important;
+    padding-top: 0 !important;
+  }
+
+  .folio-mobile-filmbar {
+    display: flex !important;
+    margin: 0 0 12pt !important;
+    padding: 0 0 8pt !important;
+    background: transparent !important;
+    border-bottom: 1pt solid #ccc6bc !important;
+  }
+
+  .recipe-mob-prep {
+    display: block !important;
+  }
+
+  .folio-prose pre {
+    white-space: pre-wrap !important;
+    word-break: break-word !important;
+  }
+
+  .folio-prose summary::after {
+    display: none !important;
+  }
+
+  h1,
+  h2,
+  h3,
+  summary {
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  blockquote,
+  pre,
+  .code-specimen,
+  table,
+  figure,
+  .recipe-step {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+}
