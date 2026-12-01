@@ -6,6 +6,7 @@ import ArticleImages from "../../../components/ArticleImages.astro";
 import Layout from "../../../layouts/Layout.astro";
 import {
   formatShortDate,
+  formatYear,
   formatYearMonth,
   getPublishedNotes,
 } from "../../../lib/folio";
@@ -19,15 +20,108 @@ const renderedNotes = await Promise.all(
       note,
       Content,
       code: `N.${String(num).padStart(2, "0")}`,
+      year: formatYear(note.data.date),
       ym: formatYearMonth(note.data.date),
       shortDate: formatShortDate(note.data.date),
     };
   }),
 );
+
+// Build 12-month contact-sheet exposure strip per year (supports multi-year automatically)
+const yearsList = Array.from(new Set(renderedNotes.map((n) => n.year)));
+if (yearsList.length === 0) {
+  yearsList.push(String(new Date().getFullYear()));
+}
+
+const yearStrips = yearsList.map((yr) => {
+  const yrNotes = renderedNotes.filter((n) => n.year === yr);
+  const cells = Array.from({ length: 12 }, (_, i) => {
+    const mStr = String(i + 1).padStart(2, "0");
+    const ymKey = `${yr}.${mStr}`;
+    const matched = yrNotes.filter((n) => n.ym === ymKey);
+    const count = matched.length;
+    const level = count === 0 ? 0 : count === 1 ? 1 : count <= 3 ? 2 : 3;
+    return {
+      month: mStr,
+      ym: ymKey,
+      count,
+      level,
+      targetId: matched[0] ? `note-${matched[0].note.id}` : "",
+    };
+  });
+  return {
+    year: yr,
+    total: yrNotes.length,
+    cells,
+  };
+});
 ---
 
 <Layout title="NOTES · ACCIRE" description="零散日常切片与随手备忘。">
-  <main class="folio-ledger" aria-label="手记">
+  {
+    yearStrips.length > 0 && (
+      <section class="notes-strip-sec" data-notes-strip aria-label="手记月度胶卷索引">
+        {yearStrips.map((strip, idx) => (
+          <div class="notes-strip-row" data-strip-year={strip.year} hidden={idx > 0}>
+            <div class="notes-strip-rail">
+              <div class="notes-strip-yr-group">
+                {yearStrips.length > 1 ? (
+                  <div class="notes-yr-tabs" role="tablist" aria-label="切换年份">
+                    {yearStrips.map((ys) => (
+                      <button
+                        type="button"
+                        role="tab"
+                        aria-selected={ys.year === strip.year ? "true" : "false"}
+                        class:list={["notes-yr-btn", { "is-active": ys.year === strip.year }]}
+                        data-switch-yr={ys.year}
+                      >
+                        {ys.year}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <span class="notes-strip-yr">{strip.year}</span>
+                )}
+                <span class="notes-strip-total" data-strip-hint data-default={`全年 ${strip.total} 条`}>
+                  全年 {strip.total} 条
+                </span>
+              </div>
+            </div>
+
+            <div class="notes-strip-body">
+              <div class="notes-film-grid" role="list" aria-label={`${strip.year} 年 12 个月手记分布`}>
+                {strip.cells.map((cell) =>
+                  cell.count > 0 ? (
+                    <a
+                      role="listitem"
+                      href={`#${cell.targetId}`}
+                      class={`notes-film-cell is-lv-${cell.level}`}
+                      data-cell-hint={`${cell.ym} · ${cell.count} 条手记`}
+                      title={`${cell.ym} · ${cell.count} 条手记`}
+                      aria-label={`${cell.ym}，共 ${cell.count} 条手记，点击跳转`}
+                    >
+                      <span class="fc-m">{cell.month}</span>
+                      <span class="fc-dot" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <span
+                      role="listitem"
+                      class="notes-film-cell is-lv-0"
+                      aria-label={`${cell.ym} 暂无记录`}
+                    >
+                      <span class="fc-m">{cell.month}</span>
+                    </span>
+                  ),
+                )}
+              </div>
+            </div>
+          </div>
+        ))}
+      </section>
+    )
+  }
+
+  <main class="folio-ledger notes-ledger" aria-label="手记">
     {
       renderedNotes.map((item, index) => {
         const prevYm = index > 0 ? renderedNotes[index - 1].ym : null;
@@ -69,3 +163,64 @@ const renderedNotes = await Promise.all(
 
   <ArticleImages frameNumber="#N" />
 </Layout>
+
+<script>
+  const setupNotesStrip = () => {
+    const root = document.querySelector<HTMLElement>("[data-notes-strip]");
+    if (!root || root.dataset.bound === "1") return;
+    root.dataset.bound = "1";
+
+    const rows = Array.from(root.querySelectorAll<HTMLElement>("[data-strip-year]"));
+
+    root.addEventListener("click", (e) => {
+      const yrBtn = (e.target as HTMLElement)?.closest<HTMLButtonElement>("[data-switch-yr]");
+      if (yrBtn) {
+        const targetYr = yrBtn.dataset.switchYr;
+        rows.forEach((r) => {
+          r.hidden = r.dataset.stripYear !== targetYr;
+        });
+        return;
+      }
+
+      const cell = (e.target as HTMLElement)?.closest<HTMLAnchorElement>("a.notes-film-cell");
+      if (cell) {
+        const id = cell.getAttribute("href")?.slice(1);
+        const target = id ? document.getElementById(id) : null;
+        if (target) {
+          e.preventDefault();
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+          history.replaceState(null, "", `#${id}`);
+        }
+      }
+    });
+
+    // Hover readout on desktop
+    if (window.matchMedia("(hover: hover)").matches) {
+      root.addEventListener("mouseover", (e) => {
+        const cell = (e.target as HTMLElement)?.closest<HTMLElement>("[data-cell-hint]");
+        if (!cell) return;
+        const row = cell.closest<HTMLElement>("[data-strip-year]");
+        const hintEl = row?.querySelector<HTMLElement>("[data-strip-hint]");
+        if (hintEl && cell.dataset.cellHint) {
+          hintEl.textContent = cell.dataset.cellHint;
+          hintEl.classList.add("is-hover");
+        }
+      });
+      root.addEventListener("mouseout", (e) => {
+        const cell = (e.target as HTMLElement)?.closest<HTMLElement>("[data-cell-hint]");
+        if (!cell) return;
+        const related = e.relatedTarget as Node | null;
+        if (related && cell.contains(related)) return;
+        const row = cell.closest<HTMLElement>("[data-strip-year]");
+        const hintEl = row?.querySelector<HTMLElement>("[data-strip-hint]");
+        if (hintEl) {
+          hintEl.textContent = hintEl.dataset.default || "";
+          hintEl.classList.remove("is-hover");
+        }
+      });
+    }
+  };
+
+  setupNotesStrip();
+  document.addEventListener("astro:page-load", setupNotesStrip);
+</script>

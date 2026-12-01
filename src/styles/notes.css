@@ -1,6 +1,169 @@
 /* ==========================================================================
-   Module 5: 「手记」 35mm Short-Slice Stream (/blog/notes/)
+   Module 5: 「手记」 35mm Short-Slice Stream & 12-Cell Exposure Strip (/blog/notes/)
    ========================================================================== */
+
+.notes-strip-sec {
+  padding-top: 24px;
+}
+
+.notes-strip-row[hidden] {
+  display: none !important;
+}
+
+.notes-strip-row {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+}
+
+.notes-strip-rail {
+  position: relative;
+  display: flex;
+  align-items: center;
+  padding: 6px 22px 18px 28px;
+  border-right: 1px solid var(--folio-rule);
+}
+
+.notes-strip-rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 12px;
+  background-image: var(--sprocket-svg);
+  background-repeat: repeat-y;
+  background-position: left 4px;
+  pointer-events: none;
+}
+
+.notes-strip-yr-group {
+  width: 100%;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.notes-strip-yr {
+  font-family: var(--folio-mono);
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--folio-ink);
+}
+
+.notes-yr-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.notes-yr-btn {
+  padding: 1px 6px;
+  border: 1px solid var(--folio-rule);
+  background: transparent;
+  font-family: var(--folio-mono);
+  font-size: 0.76rem;
+  color: var(--folio-muted);
+  cursor: pointer;
+}
+
+.notes-yr-btn.is-active {
+  border-color: var(--folio-bronze);
+  color: var(--folio-ink);
+  font-weight: 600;
+}
+
+.notes-strip-total {
+  font-family: var(--folio-mono);
+  font-size: 0.74rem;
+  color: var(--folio-muted);
+  white-space: nowrap;
+  transition: color 0.15s ease;
+}
+
+.notes-strip-total.is-hover {
+  color: var(--folio-bronze);
+}
+
+.notes-strip-body {
+  padding: 4px 0 18px 38px;
+  min-width: 0;
+}
+
+.notes-film-grid {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 5px;
+  max-width: 560px;
+}
+
+.notes-film-cell {
+  position: relative;
+  height: 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--folio-rule-soft);
+  font-family: var(--folio-mono);
+  font-size: 0.7rem;
+  line-height: 1;
+  text-decoration: none;
+  user-select: none;
+  transition:
+    border-color 0.16s ease,
+    background-color 0.16s ease,
+    color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.notes-film-cell.is-lv-0 {
+  color: var(--folio-faint);
+  background-color: transparent;
+}
+
+.notes-film-cell.is-lv-1 {
+  border-color: color-mix(in srgb, var(--folio-bronze) 55%, var(--folio-rule));
+  background-color: color-mix(in srgb, var(--folio-bronze) 10%, var(--folio-quote-bg));
+  color: var(--folio-ink);
+  font-weight: 600;
+}
+
+.notes-film-cell.is-lv-2 {
+  border-color: var(--folio-bronze);
+  background-color: color-mix(in srgb, var(--folio-bronze) 19%, var(--folio-quote-bg));
+  color: var(--folio-ink);
+  font-weight: 600;
+}
+
+.notes-film-cell.is-lv-3 {
+  border-color: var(--folio-bronze);
+  background-color: color-mix(in srgb, var(--folio-bronze) 30%, var(--folio-quote-bg));
+  color: var(--folio-ink);
+  font-weight: 650;
+}
+
+.notes-film-cell .fc-dot {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background-color: var(--folio-bronze);
+}
+
+@media (hover: hover) {
+  a.notes-film-cell:hover {
+    border-color: var(--folio-bronze);
+    background-color: color-mix(in srgb, var(--folio-bronze) 28%, var(--folio-quote-bg));
+    color: var(--folio-bronze);
+    transform: translateY(-1px);
+  }
+}
+
+.notes-ledger {
+  padding-top: 0;
+}
 
 .notes-plate {
   position: relative;
@@ -26,6 +189,40 @@
 }
 
 @media (max-width: 767px) {
+  .notes-strip-sec {
+    padding: 12px 0 14px;
+    border-bottom: 1px solid var(--folio-rule);
+  }
+
+  .notes-strip-row {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .notes-strip-rail {
+    padding: 0;
+    border-right: 0;
+  }
+
+  .notes-strip-rail::before {
+    display: none;
+  }
+
+  .notes-strip-body {
+    padding: 0;
+  }
+
+  .notes-film-grid {
+    max-width: none;
+    gap: 4px;
+  }
+
+  .notes-film-cell {
+    height: 24px;
+    font-size: 0.66rem;
+  }
+
   .notes-plate {
     padding: 18px 18px 22px;
   }
