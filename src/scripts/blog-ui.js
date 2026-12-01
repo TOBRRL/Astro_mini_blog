@@ -23,12 +23,12 @@ function updateScrollState() {
     const isFin = height <= 40 || ratio >= 0.98;
     expMeter.classList.toggle("is-fin", isFin);
     if (isFin) {
-      expCode.textContent = "EXP 100%";
-      expRem.textContent = "FIN.";
+      expCode.textContent = "读毕";
+      expRem.textContent = "全文完";
     } else {
       const pct = String(Math.round(ratio * 100)).padStart(2, "0");
       const leftMin = Math.max(1, Math.ceil(totalMin * (1 - ratio)));
-      expCode.textContent = `EXP ${pct}%`;
+      expCode.textContent = `读至 ${pct}%`;
       expRem.textContent = `剩 ${leftMin} min`;
     }
   }
