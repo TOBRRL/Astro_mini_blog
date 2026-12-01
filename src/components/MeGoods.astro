@@ -31,9 +31,15 @@ let runningIdx = 0;
         <h1 class="me-cat-title">{title}</h1>
         {subtitle && <p class="me-goods-sub">{subtitle}</p>}
       </div>
-      <span class="me-cat-total" data-goods-total>
+      <button
+        type="button"
+        class="me-cat-total is-pos-trigger"
+        data-goods-total
+        aria-pressed="false"
+        title="点击切换 POS 陪伴时长与日均成本透视"
+      >
         共 {totalCount} 件
-      </span>
+      </button>
     </div>
 
     {
@@ -104,7 +110,11 @@ let runningIdx = 0;
 
               <div class="goods-body">
                 <div class="goods-meta-row">
-                  {it.date && <span class="goods-date">{it.date}</span>}
+                  {it.date && (
+                    <span class="goods-date" data-raw-date={it.date}>
+                      {it.date}
+                    </span>
+                  )}
                   {isComposite && (
                     <span class="goods-comp-badge">组合 · {it.parts.length} 件</span>
                   )}
@@ -162,6 +172,14 @@ let runningIdx = 0;
           <span class="gm-stat-label">购入日期</span>
           <span class="gm-stat-value" data-gm-date></span>
         </div>
+        <div class="gm-stat" data-gm-days-wrap>
+          <span class="gm-stat-label">陪伴时长</span>
+          <span class="gm-stat-value" data-gm-days></span>
+        </div>
+        <div class="gm-stat" data-gm-daily-wrap>
+          <span class="gm-stat-label">日均持有</span>
+          <span class="gm-stat-value is-daily" data-gm-daily></span>
+        </div>
       </div>
 
       <div class="gm-note-box" data-gm-note-wrap>
@@ -190,7 +208,7 @@ let runningIdx = 0;
     const btns = Array.from(root.querySelectorAll<HTMLButtonElement>("[data-goods-btn]"));
     const grid = root.querySelector<HTMLElement>("[data-goods-grid]");
     const cards = Array.from(root.querySelectorAll<HTMLElement>("[data-goods-cat]"));
-    const totalEl = root.querySelector<HTMLElement>("[data-goods-total]");
+    const totalEl = root.querySelector<HTMLButtonElement>("[data-goods-total]");
     const jsonEl = root.querySelector<HTMLScriptElement>("[data-goods-json]");
 
     type CompactDetail = {
@@ -207,6 +225,86 @@ let runningIdx = 0;
       details = JSON.parse(jsonEl?.textContent || "[]");
     } catch {}
 
+    const now = new Date();
+    const todayMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+
+    const calcDaysOwned = (dateStr: string): number | null => {
+      const m = (dateStr || "").trim().match(/^(\d{4})[.\-/](\d{1,2})(?:[.\-/](\d{1,2}))?/);
+      if (!m) return null;
+      const bought = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3] || "1")).getTime();
+      if (!Number.isFinite(bought)) return null;
+      return Math.max(1, Math.floor((todayMidnight - bought) / 86400000) + 1);
+    };
+
+    const parseAmountNum = (raw: string): number | null => {
+      const m = (raw || "").trim().replace(/,/g, "").match(/^[¥￥]?(\d+(?:\.\d+)?)$/);
+      if (!m) return null;
+      const n = Number(m[1]);
+      return Number.isFinite(n) ? n : null;
+    };
+
+    const formatDaily = (amt: number, days: number): string => {
+      const per = amt / Math.max(1, days);
+      return per >= 10 ? `¥${per.toFixed(1)}/天` : `¥${per.toFixed(2)}/天`;
+    };
+
+    let posMode = false;
+
+    const refreshSummaryAndCards = () => {
+      root.classList.toggle("is-pos-mode", posMode);
+      let visible = 0;
+      let daysSum = 0;
+      let daysCnt = 0;
+      let dailySum = 0;
+
+      cards.forEach((c) => {
+        if (c.hidden) return;
+        visible++;
+        const idx = Number(c.dataset.goodsIdx ?? "-1");
+        const item = details[idx];
+        const dateNode = c.querySelector<HTMLElement>("[data-raw-date]");
+        const rawDate = dateNode?.dataset.rawDate || item?.d || "";
+        const days = calcDaysOwned(rawDate);
+        const amt = item ? parseAmountNum(item.a) : null;
+
+        if (days !== null) {
+          daysSum += days;
+          daysCnt++;
+          if (amt !== null) {
+            dailySum += amt / days;
+          }
+        }
+
+        if (dateNode) {
+          if (posMode && days !== null) {
+            dateNode.textContent =
+              amt !== null ? `陪伴 ${days} 天 · ${formatDaily(amt, days)}` : `陪伴 ${days} 天`;
+            dateNode.classList.add("is-pos-active");
+          } else {
+            dateNode.textContent = rawDate;
+            dateNode.classList.remove("is-pos-active");
+          }
+        }
+      });
+
+      if (totalEl) {
+        totalEl.classList.toggle("is-active", posMode);
+        totalEl.setAttribute("aria-pressed", posMode ? "true" : "false");
+        if (posMode && daysCnt > 0) {
+          const avgDays = Math.round(daysSum / daysCnt);
+          const dailyStr = dailySum >= 10 ? dailySum.toFixed(1) : dailySum.toFixed(2);
+          totalEl.textContent = `POS · 均伴 ${avgDays} 天 · 日均 ¥${dailyStr}/天`;
+        } else {
+          totalEl.textContent = `共 ${visible} 件`;
+        }
+      }
+    };
+
+    totalEl?.addEventListener("click", () => {
+      posMode = !posMode;
+      refreshSummaryAndCards();
+    });
+
     btns.forEach((btn) => {
       btn.addEventListener("click", () => {
         const target = btn.dataset.goodsBtn || "__all__";
@@ -217,13 +315,11 @@ let runningIdx = 0;
         });
         btn.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
 
-        let visible = 0;
         cards.forEach((c) => {
           const ok = target === "__all__" || c.dataset.goodsCat === target;
           c.hidden = !ok;
-          if (ok) visible++;
         });
-        if (totalEl) totalEl.textContent = `共 ${visible} 件`;
+        refreshSummaryAndCards();
       });
     });
 
@@ -238,6 +334,10 @@ let runningIdx = 0;
     const amountEl = root.querySelector<HTMLElement>("[data-gm-amount]");
     const dateWrap = root.querySelector<HTMLElement>("[data-gm-date-wrap]");
     const dateEl = root.querySelector<HTMLElement>("[data-gm-date]");
+    const daysWrap = root.querySelector<HTMLElement>("[data-gm-days-wrap]");
+    const daysEl = root.querySelector<HTMLElement>("[data-gm-days]");
+    const dailyWrap = root.querySelector<HTMLElement>("[data-gm-daily-wrap]");
+    const dailyEl = root.querySelector<HTMLElement>("[data-gm-daily]");
     const noteWrap = root.querySelector<HTMLElement>("[data-gm-note-wrap]");
     const noteEl = root.querySelector<HTMLElement>("[data-gm-note]");
     const partsWrap = root.querySelector<HTMLElement>("[data-gm-parts-wrap]");
@@ -263,6 +363,9 @@ let runningIdx = 0;
       if (titleEl) titleEl.textContent = data.t;
 
       const formattedAmount = formatAmount(data.a);
+      const days = calcDaysOwned(data.d);
+      const numAmt = parseAmountNum(data.a);
+
       if (amountEl && amountWrap) {
         amountEl.textContent = formattedAmount;
         amountWrap.hidden = !formattedAmount;
@@ -270,6 +373,22 @@ let runningIdx = 0;
       if (dateEl && dateWrap) {
         dateEl.textContent = data.d || "";
         dateWrap.hidden = !data.d;
+      }
+      if (daysEl && daysWrap) {
+        if (days !== null) {
+          daysEl.textContent = `${days} 天`;
+          daysWrap.hidden = false;
+        } else {
+          daysWrap.hidden = true;
+        }
+      }
+      if (dailyEl && dailyWrap) {
+        if (days !== null && numAmt !== null) {
+          dailyEl.textContent = formatDaily(numAmt, days);
+          dailyWrap.hidden = false;
+        } else {
+          dailyWrap.hidden = true;
+        }
       }
       if (statsEl) {
         statsEl.hidden = !formattedAmount && !data.d;
@@ -393,6 +512,32 @@ let runningIdx = 0;
     font-family: var(--folio-mono);
     font-size: 0.78rem;
     color: var(--folio-muted);
+  }
+
+  .me-goods .me-cat-total.is-pos-trigger {
+    padding: 3px 8px;
+    margin: -3px -8px;
+    border: 1px dashed transparent;
+    background: transparent;
+    cursor: pointer;
+    transition:
+      color 0.16s ease,
+      border-color 0.16s ease,
+      background-color 0.16s ease;
+  }
+
+  @media (hover: hover) {
+    .me-goods .me-cat-total.is-pos-trigger:hover {
+      color: var(--folio-bronze);
+      border-color: var(--folio-rule);
+    }
+  }
+
+  .me-goods .me-cat-total.is-pos-trigger.is-active {
+    color: var(--folio-bronze);
+    border-style: solid;
+    border-color: var(--folio-bronze);
+    background-color: var(--folio-quote-bg);
   }
 
   .me-goods .me-cat-filters {
@@ -552,6 +697,17 @@ let runningIdx = 0;
     font-size: 0.76rem;
     line-height: 1.4;
     color: var(--folio-muted);
+    transition: color 0.16s ease;
+  }
+
+  .me-goods .goods-date.is-pos-active {
+    color: var(--folio-bronze);
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+
+  .me-goods.is-pos-mode .goods-comp-badge {
+    display: none;
   }
 
   .me-goods .goods-comp-badge {
@@ -693,12 +849,18 @@ let runningIdx = 0;
 
   .goods-modal .gm-stats {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px 14px;
     margin-top: 16px;
     padding: 12px 14px;
     border: 1px solid var(--folio-rule);
     background-color: var(--folio-quote-bg);
+  }
+
+  @media (max-width: 520px) {
+    .goods-modal .gm-stats {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
   }
 
   .goods-modal .gm-stats[hidden],
@@ -727,6 +889,10 @@ let runningIdx = 0;
 
   .goods-modal .gm-stat-value.is-amount {
     font-weight: 650;
+    color: var(--folio-bronze);
+  }
+
+  .goods-modal .gm-stat-value.is-daily {
     color: var(--folio-bronze);
   }
 
