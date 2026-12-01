@@ -237,6 +237,17 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
             )
           )
         }
+
+        <div
+          class="folio-exp-meter"
+          data-exp-meter
+          data-total-min={String(stats.minutes)}
+          aria-hidden="true"
+        >
+          <span class="exp-code" data-exp-code>EXP 00%</span>
+          <span class="exp-sep">·</span>
+          <span class="exp-rem" data-exp-rem>剩 {stats.minutes} min</span>
+        </div>
       </div>
     </aside>
 
@@ -596,6 +607,69 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
           });
           foldAllBtn.dataset.state = nextOpen ? "open" : "closed";
           foldAllBtn.textContent = nextOpen ? "[ 折叠全部 ]" : "[ 展开全部 ]";
+        });
+      }
+    }
+
+    // 1C. Attach subtle `#` section-link copy anchors to H2/H3 & foldable summaries
+    if (!isRecipeProse) {
+      const attachAnchor = (hostEl: HTMLElement, slugId: string, insideSummary = false) => {
+        if (!slugId || hostEl.querySelector(".folio-heading-anchor")) return;
+        hostEl.classList.add("has-heading-anchor");
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = insideSummary
+          ? "folio-heading-anchor is-in-summary"
+          : "folio-heading-anchor";
+        btn.dataset.anchorId = slugId;
+        btn.setAttribute("aria-label", "复制本节链接");
+        btn.title = "点击复制本节精准链接";
+        btn.textContent = "#";
+        if (insideSummary) {
+          const titleWrap = document.createElement("span");
+          titleWrap.className = "summary-title-wrap";
+          while (hostEl.firstChild) {
+            titleWrap.appendChild(hostEl.firstChild);
+          }
+          titleWrap.appendChild(btn);
+          hostEl.appendChild(titleWrap);
+        } else {
+          hostEl.appendChild(btn);
+        }
+      };
+
+      article.querySelectorAll<HTMLElement>("h2[id], h3[id]").forEach((h) => {
+        attachAnchor(h, h.id, false);
+      });
+      article.querySelectorAll<HTMLElement>("details[id] > summary").forEach((sum) => {
+        const parentId = sum.parentElement?.id || "";
+        attachAnchor(sum, parentId, true);
+      });
+
+      if (article.dataset.anchorBound !== "1") {
+        article.dataset.anchorBound = "1";
+        article.addEventListener("click", async (e) => {
+          const btn = (e.target as HTMLElement)?.closest<HTMLButtonElement>(
+            ".folio-heading-anchor",
+          );
+          if (!btn) return;
+          e.preventDefault();
+          e.stopPropagation();
+          const slugId = btn.dataset.anchorId;
+          if (!slugId) return;
+          const fullUrl = `${window.location.origin}${window.location.pathname}${window.location.search}#${slugId}`;
+          if (window.history?.replaceState) {
+            window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${slugId}`);
+          }
+          try {
+            await navigator.clipboard.writeText(fullUrl);
+          } catch (_) {}
+          btn.textContent = "✓";
+          btn.classList.add("is-copied");
+          window.setTimeout(() => {
+            btn.textContent = "#";
+            btn.classList.remove("is-copied");
+          }, 1400);
         });
       }
     }

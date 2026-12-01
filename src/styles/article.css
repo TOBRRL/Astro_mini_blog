@@ -112,6 +112,30 @@
   background-color: var(--folio-bronze);
 }
 
+/* Viewfinder Exposure Telemetry in Left Rail */
+.folio-exp-meter {
+  border-top: 1px dashed var(--folio-rule);
+  padding-top: 14px;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-family: var(--folio-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+  color: var(--folio-muted);
+}
+
+.folio-exp-meter .exp-code {
+  color: var(--folio-ink);
+  font-weight: 500;
+}
+
+.folio-exp-meter.is-fin .exp-code,
+.folio-exp-meter.is-fin .exp-rem {
+  color: var(--folio-bronze);
+  font-weight: 600;
+}
+
 /* Mobile Collapsed Film Strip (hidden on desktop, active < 900px) */
 .folio-mobile-filmbar {
   display: none;
