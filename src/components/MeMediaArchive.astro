@@ -41,7 +41,18 @@ const intakeItems = intakeSpecs
   <header class="me-cat-header">
     <div class="me-cat-top">
       <h1 class="me-cat-title">{title}</h1>
-      <span class="me-cat-total" data-media-summary hidden></span>
+      <div class="me-cat-top-right">
+        <span class="me-cat-total" data-media-summary hidden></span>
+        <button
+          type="button"
+          class="me-roam-btn"
+          data-media-roam
+          title="从归档书架/唱片架随机抽一张重温"
+        >
+          <span class="roam-die" aria-hidden="true">⚄</span>
+          <span>随机漫游</span>
+        </button>
+      </div>
     </div>
 
     <div class="me-cat-toolbar">
@@ -200,6 +211,47 @@ const intakeItems = intakeSpecs
     <div class="pop-creator" data-pop-el="creator"></div>
     <div class="pop-note" data-pop-el="note"></div>
   </div>
+
+  {/* Serendipity Random Shelf Pick Modal */}
+  <dialog class="media-roam-modal" data-roam-modal aria-label="随机归档漫游">
+    <div class="mr-inner">
+      <button type="button" class="mr-close" data-roam-close aria-label="关闭">
+        ×
+      </button>
+
+      <div class="mr-body">
+        <div class="mr-cover-box" data-roam-box>
+          <div class="mr-fallback" data-roam-fallback>
+            <span class="mr-stamp" data-roam-stamp></span>
+            <span class="mr-fb-title" data-roam-fb-title></span>
+          </div>
+          <img
+            class="mr-img"
+            data-roam-img
+            alt=""
+            referrerpolicy="no-referrer"
+            onerror="this.hidden=true"
+          />
+        </div>
+
+        <div class="mr-info">
+          <div class="mr-kicker" data-roam-kicker></div>
+          <h2 class="mr-title" data-roam-title></h2>
+          <p class="mr-creator" data-roam-creator></p>
+          <p class="mr-note" data-roam-note></p>
+        </div>
+      </div>
+
+      <footer class="mr-foot">
+        <button type="button" class="mr-act-btn" data-roam-again>
+          [ 再抽一张 ]
+        </button>
+        <button type="button" class="mr-locate-btn" data-roam-locate>
+          定位到归档 →
+        </button>
+      </footer>
+    </div>
+  </dialog>
 </section>
 
 <script is:inline>
@@ -455,6 +507,108 @@ const intakeItems = intakeSpecs
       updateView();
     });
     updateView();
+
+    // Serendipity Roll ("随机漫游") — zero extra JSON payload, reads directly from DOM
+    const roamBtn = root.querySelector<HTMLButtonElement>("[data-media-roam]");
+    const roamModal = root.querySelector<HTMLDialogElement>("[data-roam-modal]");
+    const roamClose = root.querySelector<HTMLButtonElement>("[data-roam-close]");
+    const roamAgain = root.querySelector<HTMLButtonElement>("[data-roam-again]");
+    const roamLocate = root.querySelector<HTMLButtonElement>("[data-roam-locate]");
+    const roamBox = root.querySelector<HTMLElement>("[data-roam-box]");
+    const roamStamp = root.querySelector<HTMLElement>("[data-roam-stamp]");
+    const roamFbTitle = root.querySelector<HTMLElement>("[data-roam-fb-title]");
+    const roamImg = root.querySelector<HTMLImageElement>("[data-roam-img]");
+    const roamKicker = root.querySelector<HTMLElement>("[data-roam-kicker]");
+    const roamTitle = root.querySelector<HTMLElement>("[data-roam-title]");
+    const roamCreator = root.querySelector<HTMLElement>("[data-roam-creator]");
+    const roamNote = root.querySelector<HTMLElement>("[data-roam-note]");
+
+    let currentRoamCard: HTMLElement | null = null;
+    let currentRoamCat = "";
+
+    const rollRandomCard = () => {
+      if (!roamModal) return;
+      const sourcePanels =
+        activeTab === "__overview__"
+          ? panels.filter((p) => p.dataset.mediaPanel !== "__overview__")
+          : panels.filter((p) => p.dataset.mediaPanel === activeTab);
+
+      const pool: HTMLElement[] = [];
+      sourcePanels.forEach((p) => {
+        p.querySelectorAll<HTMLElement>(".media-cover-card").forEach((c) => pool.push(c));
+      });
+      if (pool.length === 0) return;
+
+      let picked = pool[Math.floor(Math.random() * pool.length)];
+      if (pool.length > 1 && picked === currentRoamCard) {
+        picked = pool[(pool.indexOf(picked) + 1 + Math.floor(Math.random() * (pool.length - 1))) % pool.length];
+      }
+      currentRoamCard = picked;
+
+      const panelEl = picked.closest<HTMLElement>("[data-media-panel]");
+      const yearEl = picked.closest<HTMLElement>("[data-year-block]");
+      const gridEl = picked.closest<HTMLElement>(".media-cover-grid");
+      const cat = panelEl?.dataset.mediaPanel || "";
+      const yr = yearEl?.dataset.yearBlock || "";
+      const aspect = gridEl?.dataset.aspect || "poster";
+      currentRoamCat = cat;
+
+      const t = picked.querySelector(".cover-title")?.textContent?.trim() || "";
+      const c = picked.dataset.c || "";
+      const n = picked.dataset.n || "";
+      const stamp = picked.querySelector(".cf-stamp")?.textContent?.trim() || "MEDIA";
+      const cardImg = picked.querySelector<HTMLImageElement>(".cover-img");
+      const coverSrc = cardImg?.getAttribute("src") || cardImg?.dataset.src || "";
+
+      if (roamBox) roamBox.dataset.aspect = aspect;
+      if (roamStamp) roamStamp.textContent = stamp;
+      if (roamFbTitle) roamFbTitle.textContent = t;
+      if (roamImg) {
+        if (coverSrc) {
+          roamImg.hidden = false;
+          roamImg.src = coverSrc;
+          roamImg.alt = t;
+        } else {
+          roamImg.hidden = true;
+          roamImg.removeAttribute("src");
+        }
+      }
+      if (roamKicker) roamKicker.textContent = [cat, yr].filter(Boolean).join(" · ");
+      if (roamTitle) roamTitle.textContent = t;
+      if (roamCreator) {
+        roamCreator.textContent = c;
+        roamCreator.hidden = !c;
+      }
+      if (roamNote) {
+        roamNote.textContent = n;
+        roamNote.hidden = !n;
+      }
+
+      if (!roamModal.open) roamModal.showModal();
+    };
+
+    roamBtn?.addEventListener("click", () => {
+      hidePopover();
+      rollRandomCard();
+    });
+    roamAgain?.addEventListener("click", rollRandomCard);
+    roamClose?.addEventListener("click", () => roamModal?.close());
+    roamModal?.addEventListener("click", (e) => {
+      if (e.target === roamModal) roamModal.close();
+    });
+    roamLocate?.addEventListener("click", () => {
+      if (!currentRoamCard || !currentRoamCat) return;
+      const targetCard = currentRoamCard;
+      roamModal?.close();
+      if (searchInput && searchInput.value) searchInput.value = "";
+      const tabBtn = tabs.find((b) => b.dataset.mediaTab === currentRoamCat);
+      tabBtn?.click();
+      requestAnimationFrame(() => {
+        targetCard.scrollIntoView({ behavior: "smooth", block: "center" });
+        targetCard.classList.add("is-roam-spot");
+        window.setTimeout(() => targetCard.classList.remove("is-roam-spot"), 1800);
+      });
+    });
   };
 
   setupMeMedia();
@@ -473,10 +627,48 @@ const intakeItems = intakeSpecs
 
   .me-media .me-cat-top {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 12px;
     margin-bottom: 16px;
+  }
+
+  .me-media .me-cat-top-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .me-media .me-roam-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border: 1px solid var(--folio-rule);
+    background: transparent;
+    font-family: var(--folio-sans);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+    cursor: pointer;
+    transition:
+      border-color 0.16s ease,
+      color 0.16s ease,
+      background-color 0.16s ease;
+  }
+
+  .me-media .me-roam-btn .roam-die {
+    font-size: 0.9rem;
+    line-height: 1;
+    color: var(--folio-bronze);
+  }
+
+  @media (hover: hover) {
+    .me-media .me-roam-btn:hover {
+      border-color: var(--folio-bronze);
+      background-color: var(--folio-quote-bg);
+      color: var(--folio-ink);
+    }
   }
 
   .me-media .me-cat-title {
@@ -895,6 +1087,215 @@ const intakeItems = intakeSpecs
     font-family: var(--folio-sans);
     font-size: 0.9rem;
     color: var(--folio-muted);
+  }
+
+  /* Highlight pulse when jumping from Serendipity modal to shelf card */
+  .me-media .media-cover-card.is-roam-spot .cover-box {
+    border-color: var(--folio-bronze);
+    box-shadow: 0 0 0 2px var(--folio-bronze);
+  }
+
+  .me-media .media-cover-card.is-roam-spot .cover-title {
+    color: var(--folio-bronze);
+    font-weight: 650;
+  }
+
+  /* ---- 随机漫游抽卡弹窗 ---- */
+  .media-roam-modal {
+    padding: 0;
+    border: 1px solid var(--folio-bronze);
+    background-color: var(--folio-bg);
+    color: var(--folio-ink);
+    width: min(440px, calc(100vw - 28px));
+    margin: auto;
+    box-shadow: 0 20px 56px rgba(0, 0, 0, 0.24);
+    overflow: hidden;
+  }
+
+  .media-roam-modal::backdrop {
+    background: rgba(24, 22, 19, 0.48);
+    backdrop-filter: blur(2px);
+    -webkit-backdrop-filter: blur(2px);
+  }
+
+  .media-roam-modal .mr-inner {
+    position: relative;
+    padding: 22px 22px 18px;
+  }
+
+  .media-roam-modal .mr-close {
+    position: absolute;
+    top: 12px;
+    right: 14px;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--folio-rule);
+    background: transparent;
+    color: var(--folio-muted);
+    font-family: var(--folio-mono);
+    font-size: 1.08rem;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .media-roam-modal .mr-close:hover {
+    border-color: var(--folio-bronze);
+    color: var(--folio-ink);
+  }
+
+  .media-roam-modal .mr-body {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding-right: 28px;
+  }
+
+  .media-roam-modal .mr-cover-box {
+    position: relative;
+    width: 104px;
+    aspect-ratio: 2 / 3;
+    flex-shrink: 0;
+    border: 1px solid var(--folio-rule);
+    background-color: var(--folio-quote-bg);
+    overflow: hidden;
+  }
+
+  .media-roam-modal .mr-cover-box[data-aspect="book"] {
+    aspect-ratio: 5 / 7;
+  }
+
+  .media-roam-modal .mr-cover-box[data-aspect="square"] {
+    width: 108px;
+    aspect-ratio: 1 / 1;
+  }
+
+  .media-roam-modal .mr-cover-box[data-aspect="game"] {
+    aspect-ratio: 3 / 4;
+  }
+
+  .media-roam-modal .mr-fallback {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 8px 7px;
+  }
+
+  .media-roam-modal .mr-stamp {
+    font-family: var(--folio-mono);
+    font-size: 0.56rem;
+    letter-spacing: 0.08em;
+    color: var(--folio-bronze);
+  }
+
+  .media-roam-modal .mr-fb-title {
+    font-family: var(--folio-serif);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.32;
+    color: var(--folio-ink);
+  }
+
+  .media-roam-modal .mr-img {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .media-roam-modal .mr-img[hidden] {
+    display: none !important;
+  }
+
+  .media-roam-modal .mr-info {
+    flex: 1;
+    min-width: 0;
+    padding-top: 2px;
+  }
+
+  .media-roam-modal .mr-kicker {
+    font-family: var(--folio-mono);
+    font-size: 0.74rem;
+    color: var(--folio-bronze);
+  }
+
+  .media-roam-modal .mr-title {
+    margin: 5px 0 0;
+    font-family: var(--folio-serif);
+    font-size: 1.2rem;
+    font-weight: 620;
+    line-height: 1.35;
+    color: var(--folio-ink);
+  }
+
+  .media-roam-modal .mr-creator {
+    margin: 6px 0 0;
+    font-family: var(--folio-sans);
+    font-size: 0.84rem;
+    color: var(--folio-muted);
+  }
+
+  .media-roam-modal .mr-note {
+    margin: 10px 0 0;
+    padding-top: 9px;
+    border-top: 1px solid var(--folio-rule-soft);
+    font-family: var(--folio-sans);
+    font-size: 0.84rem;
+    line-height: 1.58;
+    color: var(--folio-body);
+  }
+
+  .media-roam-modal .mr-creator[hidden],
+  .media-roam-modal .mr-note[hidden] {
+    display: none !important;
+  }
+
+  .media-roam-modal .mr-foot {
+    margin-top: 18px;
+    padding-top: 12px;
+    border-top: 1px solid var(--folio-rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .media-roam-modal .mr-act-btn {
+    padding: 5px 12px;
+    border: 1px solid var(--folio-rule);
+    background: var(--folio-quote-bg);
+    font-family: var(--folio-mono);
+    font-size: 0.78rem;
+    color: var(--folio-ink);
+    cursor: pointer;
+    transition: border-color 0.16s ease, color 0.16s ease;
+  }
+
+  .media-roam-modal .mr-act-btn:hover {
+    border-color: var(--folio-bronze);
+    color: var(--folio-bronze);
+  }
+
+  .media-roam-modal .mr-locate-btn {
+    padding: 5px 4px;
+    border: 0;
+    background: transparent;
+    font-family: var(--folio-sans);
+    font-size: 0.8rem;
+    color: var(--folio-bronze);
+    cursor: pointer;
+    transition: color 0.16s ease;
+  }
+
+  .media-roam-modal .mr-locate-btn:hover {
+    color: var(--folio-ink);
   }
 
   @media (max-width: 960px) {
