@@ -6,23 +6,139 @@ interface Props {
 }
 ---
 
-<Layout title="500 · ACCIRE / BLOG">
-  <main style="padding: 48px 0; max-width: 480px;">
-    <p style="font-family: var(--folio-mono); color: var(--folio-bronze); margin: 0 0 10px;">
-      #500
-    </p>
-    <h1
-      style="font-family: var(--folio-serif); font-size: 1.75rem; color: var(--folio-ink); margin: 0 0 14px;"
-    >
-      页面加载异常
-    </h1>
-    <p style="margin: 0;">
-      <a
-        href="/blog/"
-        style="color: var(--folio-muted); text-decoration: underline; text-underline-offset: 4px;"
-      >
-        返回文章列表
-      </a>
-    </p>
-  </main>
+<Layout title="500 · 显影异常 · ACCIRE" description="页面加载或渲染时发生异常。">
+  <div class="err-grid">
+    <aside class="err-rail" aria-hidden="true">
+      <div class="err-rail-meta">
+        <span class="err-code">#500</span>
+        <span class="err-status">OVEREXPOSED</span>
+        <span class="err-sub">显影异常</span>
+      </div>
+    </aside>
+
+    <main class="err-main">
+      <h1 class="err-title">这格底片显影异常</h1>
+      <p class="err-desc">页面加载过程中遇到了临时错误，请刷新重试或先返回文章列表。</p>
+      <div class="err-actions">
+        <a class="err-btn is-primary" href="/blog/">← 返回文章列表</a>
+        <a class="err-link" href="/">前往 ACCIRE 主站 →</a>
+      </div>
+    </main>
+  </div>
 </Layout>
+
+<style>
+  .err-grid {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    padding-top: 28px;
+    min-height: 52svh;
+  }
+
+  .err-rail {
+    position: relative;
+    border-right: 1px solid var(--folio-rule);
+    padding: 12px 24px 48px 30px;
+  }
+
+  .err-rail::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    background-image: var(--sprocket-svg);
+    background-repeat: repeat-y;
+    background-position: left 4px;
+    pointer-events: none;
+  }
+
+  .err-rail-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .err-code {
+    font-family: var(--folio-mono);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--folio-bronze);
+  }
+
+  .err-status {
+    font-family: var(--folio-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--folio-muted);
+  }
+
+  .err-sub {
+    font-family: var(--folio-sans);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+  }
+
+  .err-main {
+    padding: 8px 0 40px 48px;
+    max-width: 560px;
+  }
+
+  .err-title {
+    margin: 0 0 10px;
+    font-family: var(--folio-serif);
+    font-size: 1.68rem;
+    font-weight: 620;
+    color: var(--folio-ink);
+  }
+
+  .err-desc {
+    margin: 0 0 24px;
+    font-family: var(--folio-sans);
+    font-size: 0.94rem;
+    line-height: 1.78;
+    color: var(--folio-muted);
+  }
+
+  .err-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .err-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 15px;
+    border: 1px solid var(--folio-bronze);
+    background-color: var(--folio-ink);
+    font-family: var(--folio-sans);
+    font-size: 0.84rem;
+    color: var(--folio-bg);
+    text-decoration: none;
+  }
+
+  .err-link {
+    font-family: var(--folio-sans);
+    font-size: 0.84rem;
+    color: var(--folio-muted);
+    text-decoration: none;
+  }
+
+  @media (max-width: 899px) {
+    .err-grid {
+      display: block;
+      padding-top: 18px;
+    }
+    .err-rail {
+      display: none;
+    }
+    .err-main {
+      padding: 0;
+    }
+  }
+</style>

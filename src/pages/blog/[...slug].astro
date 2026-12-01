@@ -2,6 +2,7 @@
 import "../../styles/article.css";
 import "../../styles/prose.css";
 import recipeStyles from "../../styles/recipe.css?url&no-inline";
+import katexStyles from "katex/dist/katex.min.css?url&no-inline";
 import { type CollectionEntry, render } from "astro:content";
 import ArticleImages from "../../components/ArticleImages.astro";
 import Layout from "../../layouts/Layout.astro";
@@ -116,13 +117,18 @@ const foldableCount = headings.filter((h) => h.text.trim().startsWith("+")).leng
 const parsedIngredients = (post.data.ingredients ?? []).map(parseIngredientLine);
 const parsedSauce = (post.data.sauce ?? []).map(parseIngredientLine);
 const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.data.tip);
+const hasMath = /\$\$|(^|[^\\])\$[^\s$]/.test(post.body ?? "");
+const pageStylesheets = [
+  ...(isRecipe ? [recipeStyles] : []),
+  ...(hasMath ? [katexStyles] : []),
+];
 ---
 
 <Layout
   title={`${post.data.title} · ACCIRE`}
   description={post.data.description}
   image={post.data.image}
-  stylesheet={isRecipe ? recipeStyles : undefined}
+  stylesheet={pageStylesheets.length > 0 ? pageStylesheets : undefined}
 >
   {/* Mobile Top Bar: Kitchen Wake-Lock Mode for Recipes, or Collapsed Film Strip for Essays */}
   {
@@ -674,7 +680,81 @@ const hasRecipeSpec = Boolean(post.data.cookTime || post.data.cookware || post.d
       }
     }
 
-    // 2. Wrap <pre> code blocks into contact-sheet specimen blocks
+    // 2A. Upgrade ```mermaid blocks into Warm-Stone/Darkroom vector diagrams (zero-cost unless present)
+    const mermaidPres = Array.from(article.querySelectorAll<HTMLPreElement>("pre")).filter(
+      (pre) => {
+        const lang =
+          pre.getAttribute("data-language") ||
+          pre.querySelector("code")?.className.match(/language-(\S+)/)?.[1] ||
+          "";
+        return lang.toLowerCase() === "mermaid";
+      },
+    );
+
+    if (mermaidPres.length > 0) {
+      const mermaidHosts: HTMLElement[] = [];
+      mermaidPres.forEach((pre) => {
+        const src = (pre.querySelector("code")?.textContent ?? pre.textContent ?? "").trim();
+        if (!src) return;
+        const fig = document.createElement("figure");
+        fig.className = "folio-mermaid-fig";
+        const stage = document.createElement("div");
+        stage.className = "folio-mermaid";
+        stage.dataset.mermaidSrc = src;
+        stage.textContent = src;
+        fig.appendChild(stage);
+        pre.replaceWith(fig);
+        mermaidHosts.push(stage);
+      });
+
+      if (mermaidHosts.length > 0) {
+        const renderMermaidAll = async () => {
+          try {
+            // @ts-ignore
+            const mod = await import("https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs");
+            const mermaid = mod.default;
+            const isDark = document.documentElement.classList.contains("dark");
+            mermaid.initialize({
+              startOnLoad: false,
+              theme: "base",
+              fontFamily: 'var(--folio-sans), "PingFang SC", sans-serif',
+              themeVariables: isDark
+                ? {
+                    background: "#171614",
+                    primaryColor: "#201f1c",
+                    primaryTextColor: "#ebe7df",
+                    primaryBorderColor: "#c4a06a",
+                    lineColor: "#928c82",
+                    secondaryColor: "#181816",
+                    tertiaryColor: "#171614",
+                  }
+                : {
+                    background: "#efece5",
+                    primaryColor: "#f5f3ef",
+                    primaryTextColor: "#181716",
+                    primaryBorderColor: "#9a7b4f",
+                    lineColor: "#767067",
+                    secondaryColor: "#ede9e1",
+                    tertiaryColor: "#efece5",
+                  },
+            });
+            for (let i = 0; i < mermaidHosts.length; i++) {
+              const host = mermaidHosts[i];
+              const code = host.dataset.mermaidSrc || "";
+              const { svg } = await mermaid.render(`folio-mmd-${Date.now()}-${i}`, code);
+              host.innerHTML = svg;
+            }
+          } catch (_) {}
+        };
+
+        renderMermaidAll();
+        document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+          btn.addEventListener("click", () => window.setTimeout(renderMermaidAll, 30));
+        });
+      }
+    }
+
+    // 2B. Wrap <pre> code blocks into contact-sheet specimen blocks
     article.querySelectorAll<HTMLPreElement>("pre").forEach((pre) => {
       if (pre.parentElement?.classList.contains("code-specimen")) return;
 

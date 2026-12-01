@@ -2,23 +2,357 @@
 import Layout from "../layouts/Layout.astro";
 ---
 
-<Layout title="404 · ACCIRE / BLOG">
-  <main style="padding: 48px 0; max-width: 480px;">
-    <p style="font-family: var(--folio-mono); color: var(--folio-bronze); margin: 0 0 10px;">
-      #404
-    </p>
-    <h1
-      style="font-family: var(--folio-serif); font-size: 1.75rem; color: var(--folio-ink); margin: 0 0 14px;"
-    >
-      页面不存在
-    </h1>
-    <p style="margin: 0;">
-      <a
-        href="/blog/"
-        style="color: var(--folio-muted); text-decoration: underline; text-underline-offset: 4px;"
-      >
-        返回文章列表
-      </a>
-    </p>
-  </main>
+<Layout title="404 · 未曝光底片 · ACCIRE" description="请求的页面不存在或已被归档迁移。">
+  <div class="err-grid">
+    <aside class="err-rail" aria-hidden="true">
+      <div class="err-rail-meta">
+        <span class="err-code">#404</span>
+        <span class="err-status">UNEXPOSED</span>
+        <span class="err-sub">0 字 · 空底片</span>
+      </div>
+    </aside>
+
+    <main class="err-main">
+      <div class="blank-frame-card" aria-hidden="true">
+        <div class="bf-perf"></div>
+
+        <div class="bf-window">
+          <span class="bf-corner is-tl"></span>
+          <span class="bf-corner is-tr"></span>
+          <span class="bf-corner is-bl"></span>
+          <span class="bf-corner is-br"></span>
+
+          <svg class="bf-cross" viewBox="0 0 400 180" preserveAspectRatio="none">
+            <line x1="0" y1="0" x2="400" y2="180" />
+            <line x1="400" y1="0" x2="0" y2="180" />
+          </svg>
+
+          <div class="bf-center-stamp">
+            <span class="bf-badge">BLANK NEGATIVE · #404</span>
+            <code class="bf-path" data-404-path>/404</code>
+          </div>
+        </div>
+
+        <div class="bf-edge-bar">
+          <span>ACCIRE FILM 400</span>
+          <span>◁ 404A</span>
+          <span>NO SIGNAL</span>
+        </div>
+
+        <div class="bf-perf"></div>
+      </div>
+
+      <h1 class="err-title">这格底片尚未曝光</h1>
+      <p class="err-desc">
+        你访问的链接不存在，或对应文稿已被重命名与归档迁移。可以打开站内搜索查找，或返回文章列表继续浏览。
+      </p>
+
+      <div class="err-actions">
+        <a class="err-btn is-primary" href="/blog/">← 返回文章列表</a>
+        <button type="button" class="err-btn" data-404-search>
+          站内检索 (Ctrl+K)
+        </button>
+        <a class="err-link" href="/">前往 ACCIRE 主站 →</a>
+      </div>
+    </main>
+  </div>
 </Layout>
+
+<script is:inline>
+  (function () {
+    var pathEl = document.querySelector("[data-404-path]");
+    if (pathEl && window.location && window.location.pathname) {
+      try {
+        pathEl.textContent = decodeURIComponent(window.location.pathname);
+      } catch (_) {
+        pathEl.textContent = window.location.pathname;
+      }
+    }
+    var searchBtn = document.querySelector("[data-404-search]");
+    if (searchBtn) {
+      searchBtn.addEventListener("click", function () {
+        var trigger = document.querySelector("[data-search-open]");
+        if (trigger) trigger.click();
+      });
+    }
+  })();
+</script>
+
+<style>
+  .err-grid {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    padding-top: 28px;
+    min-height: 62svh;
+  }
+
+  .err-rail {
+    position: relative;
+    border-right: 1px solid var(--folio-rule);
+    padding: 12px 24px 48px 30px;
+  }
+
+  .err-rail::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 12px;
+    background-image: var(--sprocket-svg);
+    background-repeat: repeat-y;
+    background-position: left 4px;
+    pointer-events: none;
+  }
+
+  .err-rail-meta {
+    position: sticky;
+    top: 32px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .err-code {
+    font-family: var(--folio-mono);
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--folio-bronze);
+  }
+
+  .err-status {
+    font-family: var(--folio-mono);
+    font-size: 0.8rem;
+    letter-spacing: 0.08em;
+    color: var(--folio-muted);
+  }
+
+  .err-sub {
+    font-family: var(--folio-sans);
+    font-size: 0.78rem;
+    color: var(--folio-muted);
+  }
+
+  .err-main {
+    padding: 8px 0 40px 48px;
+    max-width: 610px;
+    min-width: 0;
+  }
+
+  /* 35mm Unexposed Film Frame Specimen Card */
+  .blank-frame-card {
+    border: 1px solid var(--folio-rule);
+    background-color: var(--folio-quote-bg);
+    padding: 10px 14px;
+    margin-bottom: 26px;
+  }
+
+  .bf-perf {
+    height: 9px;
+    background-image: repeating-linear-gradient(
+      to right,
+      transparent 0,
+      transparent 6px,
+      var(--folio-bg) 6px,
+      var(--folio-bg) 15px,
+      transparent 15px,
+      transparent 22px
+    );
+    border-top: 1px solid var(--folio-rule-soft);
+    border-bottom: 1px solid var(--folio-rule-soft);
+  }
+
+  .bf-window {
+    position: relative;
+    height: 168px;
+    margin: 10px 0 8px;
+    border: 1px dashed var(--folio-rule);
+    background-color: var(--folio-bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  .bf-cross {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    stroke: var(--folio-rule-soft);
+    stroke-width: 1;
+    pointer-events: none;
+  }
+
+  .bf-corner {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-color: var(--folio-bronze);
+    border-style: solid;
+    pointer-events: none;
+  }
+
+  .bf-corner.is-tl {
+    top: 8px;
+    left: 8px;
+    border-width: 1.5px 0 0 1.5px;
+  }
+
+  .bf-corner.is-tr {
+    top: 8px;
+    right: 8px;
+    border-width: 1.5px 1.5px 0 0;
+  }
+
+  .bf-corner.is-bl {
+    bottom: 8px;
+    left: 8px;
+    border-width: 0 0 1.5px 1.5px;
+  }
+
+  .bf-corner.is-br {
+    bottom: 8px;
+    right: 8px;
+    border-width: 0 1.5px 1.5px 0;
+  }
+
+  .bf-center-stamp {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 16px;
+    border: 1px solid var(--folio-rule);
+    background-color: var(--folio-quote-bg);
+    max-width: calc(100% - 32px);
+  }
+
+  .bf-badge {
+    font-family: var(--folio-mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--folio-bronze);
+  }
+
+  .bf-path {
+    font-family: var(--folio-mono);
+    font-size: 0.76rem;
+    color: var(--folio-muted);
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .bf-edge-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 2px 8px;
+    font-family: var(--folio-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    color: var(--folio-muted);
+  }
+
+  .err-title {
+    margin: 0 0 10px;
+    font-family: var(--folio-serif);
+    font-size: 1.68rem;
+    font-weight: 620;
+    letter-spacing: -0.015em;
+    color: var(--folio-ink);
+  }
+
+  .err-desc {
+    margin: 0 0 24px;
+    font-family: var(--folio-sans);
+    font-size: 0.94rem;
+    line-height: 1.78;
+    color: var(--folio-muted);
+  }
+
+  .err-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+
+  .err-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 0 15px;
+    border: 1px solid var(--folio-rule);
+    background-color: var(--folio-quote-bg);
+    font-family: var(--folio-sans);
+    font-size: 0.84rem;
+    font-weight: 520;
+    color: var(--folio-ink);
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      border-color 0.16s ease,
+      background-color 0.16s ease,
+      color 0.16s ease;
+  }
+
+  .err-btn.is-primary {
+    border-color: var(--folio-bronze);
+    background-color: var(--folio-ink);
+    color: var(--folio-bg);
+  }
+
+  @media (hover: hover) {
+    .err-btn:hover {
+      border-color: var(--folio-bronze);
+      color: var(--folio-bronze);
+    }
+    .err-btn.is-primary:hover {
+      background-color: var(--folio-bronze);
+      color: #f5f3ef;
+    }
+  }
+
+  .err-link {
+    margin-left: 4px;
+    font-family: var(--folio-sans);
+    font-size: 0.84rem;
+    color: var(--folio-muted);
+    text-decoration: none;
+    transition: color 0.16s ease;
+  }
+
+  .err-link:hover {
+    color: var(--folio-bronze);
+  }
+
+  @media (max-width: 899px) {
+    .err-grid {
+      display: block;
+      padding-top: 18px;
+    }
+
+    .err-rail {
+      display: none;
+    }
+
+    .err-main {
+      padding: 0 0 32px;
+    }
+
+    .bf-window {
+      height: 142px;
+    }
+
+    .err-title {
+      font-size: 1.42rem;
+    }
+  }
+</style>

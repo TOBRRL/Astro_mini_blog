@@ -382,6 +382,38 @@
   margin: 2em 0;
 }
 
+/* KaTeX Math & Mermaid Hardware Block Diagrams */
+.folio-prose .katex-display {
+  margin: 1.4em 0;
+  padding: 6px 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+.folio-prose .katex {
+  font-size: 1.04em;
+  color: var(--folio-ink);
+}
+
+.folio-prose .folio-mermaid-fig {
+  margin: 1.8em 0;
+  padding: 18px 16px;
+  border: 1px solid var(--folio-rule);
+  background-color: var(--folio-quote-bg);
+  overflow-x: auto;
+}
+
+.folio-prose .folio-mermaid {
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+
+.folio-prose .folio-mermaid svg {
+  max-width: 100%;
+  height: auto;
+}
+
 @media (max-width: 600px) {
   .folio-diptych {
     grid-template-columns: 1fr;
