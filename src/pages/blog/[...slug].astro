@@ -110,7 +110,11 @@ const tags = post.data.tags ?? [];
 const isRecipe = tags.includes("酱料女皇");
 const fullDate = formatFullDate(post.data.date);
 const updatedDate = post.data.updated ? formatFullDate(post.data.updated) : null;
-const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const h2Headings = headings.filter((h) => h.depth === 2);
+const tocHeadings =
+  h2Headings.length >= 3
+    ? h2Headings
+    : headings.filter((h) => h.depth === 2 || h.depth === 3);
 const stats = estimateReadingStats(post.body ?? "");
 const foldableCount = headings.filter((h) => h.text.trim().startsWith("+")).length;
 
@@ -261,7 +265,14 @@ const pageStylesheets = [
     <main class="folio-article-main">
       <div class="folio-article-measure">
         <header class="folio-article-head">
-          <h1 class="folio-article-title">{post.data.title}</h1>
+          <div class="folio-article-head-text">
+            <h1 class="folio-article-title">{post.data.title}</h1>
+            {
+              post.data.description && post.data.description !== post.data.title && (
+                <p class="folio-article-deck">{post.data.description}</p>
+              )
+            }
+          </div>
           {
             !isRecipe && foldableCount >= 2 && (
               <button
@@ -645,6 +656,7 @@ const pageStylesheets = [
       };
 
       article.querySelectorAll<HTMLElement>("h2[id], h3[id]").forEach((h) => {
+        if (h.closest(".folio-preview")) return;
         attachAnchor(h, h.id, false);
       });
       article.querySelectorAll<HTMLElement>("details[id] > summary").forEach((sum) => {
@@ -802,6 +814,51 @@ const pageStylesheets = [
         bar.append(langLabel, copyBtn);
         wrapper.append(bar, pre);
       }
+
+      if (wrapper.nextElementSibling?.classList.contains("folio-preview")) {
+        wrapper.classList.add("has-docked-preview");
+      }
+    });
+
+    // 2C. Upgrade GitHub-style alert blockquotes (> [!NOTE] / [!TIP] / [!IMPORTANT] / [!WARNING])
+    const alertLabels: Record<string, { label: string; warn?: boolean }> = {
+      NOTE: { label: "补充说明" },
+      TIP: { label: "实操要点" },
+      IMPORTANT: { label: "核心原则" },
+      WARNING: { label: "避坑提醒", warn: true },
+      CAUTION: { label: "风险警示", warn: true },
+    };
+
+    article.querySelectorAll<HTMLQuoteElement>("blockquote").forEach((bq) => {
+      const firstP = bq.querySelector("p");
+      if (!firstP) return;
+      const html = firstP.innerHTML.trim();
+      const match = html.match(/^\[!(NOTE|TIP|IMPORTANT|WARNING|CAUTION)\](?:[ \t]+([^\n<]+))?(?:\s*<br\s*\/?>|\n|$)/i);
+      if (!match) return;
+
+      const kind = match[1].toUpperCase();
+      const customTitle = (match[2] || "").trim();
+      const cfg = alertLabels[kind] || { label: "说明" };
+
+      const restHtml = html.slice(match[0].length).trim();
+      if (restHtml) {
+        firstP.innerHTML = restHtml;
+      } else {
+        firstP.remove();
+      }
+
+      const aside = document.createElement("aside");
+      aside.className = cfg.warn ? "folio-callout is-warn" : "folio-callout";
+
+      const head = document.createElement("div");
+      head.className = "folio-callout-head";
+      head.textContent = `▪ ${customTitle || cfg.label}`;
+
+      aside.appendChild(head);
+      while (bq.firstChild) {
+        aside.appendChild(bq.firstChild);
+      }
+      bq.replaceWith(aside);
     });
 
     // 3. Wrap tables for clean mobile horizontal scrolling

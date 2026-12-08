@@ -8,6 +8,7 @@
   line-height: 1.86;
   color: var(--folio-body);
   word-break: break-word;
+  counter-reset: folio-h2;
 }
 
 /* Hide duplicate top H1 if Markdown body repeats frontmatter title */
@@ -16,7 +17,7 @@
 }
 
 .folio-prose p {
-  margin: 1.15em 0;
+  margin: 1.12em 0;
 }
 
 .folio-prose strong {
@@ -45,17 +46,46 @@
   font-weight: 600;
   line-height: 1.38;
   color: var(--folio-ink);
-  margin: 2.2em 0 0.75em;
+  margin: 2.1em 0 0.75em;
 }
 
 .folio-prose h2,
 .folio-prose summary.h2 {
-  font-size: 1.38rem;
+  font-size: 1.36rem;
+}
+
+/* Editorial Chapter Separation & Automatic Bronze Index on Standard Prose H2 */
+.folio-prose:not(.is-recipe-prose):not(.me-about-prose):not(.note-prose):not(.folio-preview) > h2 {
+  counter-increment: folio-h2;
+  margin-top: 2.6em;
+  padding-top: 1.15em;
+  border-top: 1px solid var(--folio-rule-soft);
+}
+
+.folio-prose:not(.is-recipe-prose):not(.me-about-prose):not(.note-prose):not(.folio-preview) > h2:first-child,
+.folio-prose:not(.is-recipe-prose):not(.me-about-prose):not(.note-prose):not(.folio-preview) > h1:first-child + h2 {
+  margin-top: 0.4em;
+  padding-top: 0;
+  border-top: 0;
+}
+
+.folio-prose:not(.is-recipe-prose):not(.me-about-prose):not(.note-prose):not(.folio-preview) > h2::before {
+  content: counter(folio-h2, decimal-leading-zero);
+  display: inline-block;
+  margin-right: 10px;
+  font-family: var(--folio-mono);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--folio-bronze);
+  vertical-align: 0.1em;
 }
 
 .folio-prose h3,
 .folio-prose summary.h3 {
-  font-size: 1.16rem;
+  font-size: 1.13rem;
+  margin-top: 1.75em;
+  margin-bottom: 0.55em;
 }
 
 .folio-prose h4,
@@ -332,20 +362,122 @@
   background-color: transparent !important;
 }
 
+/* Editorial Callout / Admonition Cards (> [!NOTE] / [!TIP] / [!IMPORTANT] / [!WARNING]) */
+.folio-callout {
+  margin: 1.55em 0;
+  padding: 13px 18px 14px;
+  border: 1px solid var(--folio-rule);
+  border-left: 3px solid var(--folio-bronze);
+  background-color: var(--folio-quote-bg);
+  font-family: var(--folio-sans);
+  font-size: 0.94rem;
+  line-height: 1.78;
+  color: var(--folio-body);
+}
+
+.folio-callout.is-warn {
+  border-left-color: #b45a3e;
+}
+
+.dark .folio-callout.is-warn {
+  border-left-color: #d4795c;
+}
+
+.folio-callout-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 6px;
+  font-family: var(--folio-mono);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--folio-bronze);
+}
+
+.folio-callout.is-warn .folio-callout-head {
+  color: #b45a3e;
+}
+
+.dark .folio-callout.is-warn .folio-callout-head {
+  color: #d4795c;
+}
+
+.folio-callout p {
+  margin: 0.35em 0;
+}
+
+.folio-callout p:last-child,
+.folio-callout ul:last-child,
+.folio-callout ol:last-child {
+  margin-bottom: 0;
+}
+
+.folio-callout ul,
+.folio-callout ol {
+  margin: 0.45em 0;
+}
+
+/* Specimen Docked Live-Render Preview Box (for Syntax Cheat Sheets & Tutorials) */
+.folio-preview {
+  position: relative;
+  margin: 1.2em 0 1.85em;
+  padding: 28px 18px 14px;
+  border: 1px solid var(--folio-rule);
+  background-color: var(--folio-bg);
+}
+
+.folio-preview::before {
+  content: attr(data-label);
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  padding: 4px 14px;
+  border-bottom: 1px dashed var(--folio-rule-soft);
+  background-color: var(--folio-quote-bg);
+  font-family: var(--folio-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.05em;
+  color: var(--folio-muted);
+}
+
+.code-specimen.has-docked-preview {
+  margin-bottom: 0;
+  border-bottom: 0;
+}
+
+.code-specimen.has-docked-preview + .folio-preview {
+  margin-top: 0;
+}
+
+.folio-preview > :first-child {
+  margin-top: 0.25em;
+}
+
+.folio-preview > :last-child {
+  margin-bottom: 0.15em;
+}
+
 /* Three-Line Editorial Table */
 .table-wrap {
   width: 100%;
   overflow-x: auto;
-  margin: 1.8em 0;
+  margin: 1.75em 0;
 }
 
 .folio-prose table {
   width: 100%;
   border-collapse: collapse;
-  border-top: 2px solid var(--folio-ink);
+  border-top: 1.5px solid var(--folio-ink);
   border-bottom: 1.5px solid var(--folio-ink);
-  font-size: 0.92rem;
-  line-height: 1.65;
+  font-size: 0.91rem;
+  line-height: 1.68;
+  font-variant-numeric: tabular-nums;
+}
+
+.folio-prose thead th {
+  background-color: var(--folio-quote-bg);
 }
 
 .folio-prose th {
@@ -358,10 +490,18 @@
 }
 
 .folio-prose td {
-  padding: 10px 14px;
+  padding: 11px 14px;
   vertical-align: top;
   color: var(--folio-body);
   border-bottom: 1px solid var(--folio-rule-soft);
+}
+
+.folio-prose td code {
+  white-space: nowrap;
+}
+
+.folio-prose tbody tr:hover td {
+  background-color: var(--folio-surface-hover);
 }
 
 .folio-prose tr:last-child td {

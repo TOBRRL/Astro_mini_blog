@@ -1,27 +1,53 @@
 ---
-title: "Customizing Miniblog"
-description: "The basics of how to customize this template."
+title: "本站架构与印相版式说明"
+description: "关于这套接触印相单（Contact Sheet）风格博客的设计逻辑、POS 公开模块定位与纯静态技术栈记录。"
 date: "Apr 15 2026"
 tags: ["杂学"]
-image: "../../assets/blog-placeholder-2.jpg"
 ---
 
-# Customizing Miniblog
+这篇文档用来记录本站从初始极简模板演进为当前形态的设计思路——既作为个人系统的一份架构归档，也方便日后维护时回溯取舍的初衷。
 
-_Blog posts._ Write them as Markdown files in `src/content/blog/`. Be sure to include the necessary frontmatter.
+## 在 POS 系统中的定位
 
-_General styling._ All of the styling for posts and the majority of the website are found in `src/styles/global.css`.
+我一直在逐步搭建一套**个人可量化操作系统（POS，Personal Operating System）**，希望把训练、器物、阅读与工程折腾沉淀成可回溯的数据切片。整套系统按「私密运行时」与「公开归档层」拆分为两部分：
 
-_Syntax highlighting._ Update the `markdown.shikiConfig.theme` field in `astro.config.mjs`.
+```mermaid
+flowchart LR
+  Portal["accire.cn 主站入口"] --> Blog["/blog/ 公开博客归档"]
+  Portal --> Body["/aosbody 健身与生理数据"]
+  Blog --> Essays["长文归档 (#01..)"]
+  Blog --> Notes["NOTES 日常手记"]
+  Blog --> Me["ME 个人切片 (近况/媒体/器物/书签)"]
+```
 
-_Fonts._ Update `fonts` field in `astro.config.mjs`. Be sure to update `src/components/Head.astro` after.
+- **主站入口（`accire.cn`）**：承载整套系统的总导航与实验模块入口；
+- **私有/半私有量化模块（如 `A-OS Body`）**：负责高频记录日常力量训练容量、饮食热量营养以及手环同步的睡眠恢复指标；
+- **公开博客（`/blog/`）**：作为整套系统中对外公开的文字沉淀层，用来存放成体系的技术/生活长文、零散手记以及书影音游与在用器物台账。
 
-_Frontmatter._ Update `src/content.config.ts`.
+## 35mm 接触印相单（Contact Sheet）版式语言
 
-_Site information._ Update the `src/consts.ts` file to change the base site title, description, and URL.
+相比常见的卡片瀑布流或花哨的动效模板，阅读体验最终还是要回到纸面本身。因此本站的视觉骨架参考了胶片暗房时代的**接触印相单（Contact Sheet）**与技术档案册：
 
-_OG images._ Add them to `src/assets/`. Reference them in your Markdown frontmatter. Assign a default OG image in `src/layouts/Layout.astro`.
+- **双模式纸面色彩**：日间模式采用不刺眼的**暖石纸色（Warm Stone，`#F5F3EF`）**搭配深墨正文与古铜印记（`#9A7B4F`）；夜间模式切换为低对比眩光的**暗房黑（Darkroom，`#10100F`）**。
+- **左侧齿孔元数据轨**：桌面端保留 `24 : 76` 的非对称双栏比例，左侧顺着胶片齿孔固定展示当前文章的底片帧号（如 `#03`、菜谱专栏 `EP.01`、手记 `N.03`）、成稿日期、阅读进度以及章节锚点。
+- **克制的排版组件**：正文仅保留服务于信息结构的必要样式——自动编号的大章节分割、三线等宽数据表、批注提示框、带暗房灯箱的图片检视，以及专门优化过纸面分页的 `@media print` 打印样式。
 
-_Favicons._ Switch them out in `public/`.
+## 栏目与归档结构
 
-_Other._ This project is a simple Astro template at the end of the day. Read the official [Astro docs](https://docs.astro.build/en/getting-started/) for more information.
+站内所有公开内容收敛在四个核心维度内，全部通过纯静态 Markdown 或数据文件驱动：
+
+| 栏目路径 | 编号规则 | 内容定位与交互特性 |
+| :--- | :--- | :--- |
+| **文章列表** (`/blog/`) | `#01` / `EP.01` | 成体系的技术复盘、健身方法论与菜谱记录（菜谱自动启用厨房备料视图与屏幕常亮开关） |
+| **手记** (`/blog/notes/`) | `N.01` | 不足以铺陈成篇的日常片段与训练随记，顶部配有 12 个月胶卷曝光索引条 |
+| **标签** (`/blog/tags/`) | 标签内独立编号 | 按主题聚合归档，切入具体标签后自动切换为该标签下的局部序列号 |
+| **关于我** (`/blog/me/`) | 档案分册 | 汇总**近况**、**媒体**（书影音游架与随机漫游抽卡）、**器物**（同步个人资产库的陪伴天数与日均成本）、**书签**与**关于** |
+
+## 技术栈与零负担原则
+
+为了保证多年后依然好维护、不腐烂，整站在工程实现上遵循**「构建期重处理，浏览器端零冗余」**的原则：
+
+> [!NOTE] 纯静态与按需加载策略
+> - **框架与构建**：基于 **Astro** 纯静态生成（SSG），无服务端运行时依赖，推送 Git 即可完成全站增量部署。
+> - **离线全文检索**：构建期自动抽取全部公开长文与手记生成轻量 JSON 索引，按 `Ctrl + K` 即可在本地毫秒级检索正文与高亮片段。
+> - **重型能力零白嫖开销**：KaTeX 数学公式在构建期直接编译为静态排版节点（不含公式的文章 `0 KB` 额外样式）；Mermaid 硬件框图仅在页面确实存在流程图代码块时才按需拉取渲染引擎。

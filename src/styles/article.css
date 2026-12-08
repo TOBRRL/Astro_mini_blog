@@ -152,13 +152,26 @@
 
 .folio-article-head {
   display: flex;
-  align-items: baseline;
+  align-items: flex-start;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 16px;
-  padding-bottom: 18px;
-  margin-bottom: 28px;
+  padding-bottom: 20px;
+  margin-bottom: 30px;
   border-bottom: 1px solid var(--folio-rule);
+}
+
+.folio-article-head-text {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+
+.folio-article-deck {
+  margin: 10px 0 0;
+  font-family: var(--folio-sans);
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: var(--folio-muted);
 }
 
 .folio-fold-all-btn {
