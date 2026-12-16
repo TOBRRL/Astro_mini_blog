@@ -1,12 +1,17 @@
 ---
 title: "书签"
-description: "常去的 AI 工具、网络参考与语言学习站点。"
-updated: "2026-11-30"
+description: "常去的编程开发、AI 工具、网络参考、语言学习与乐谱站点。"
+updated: "2026-12-16"
 ---
 <!--
   补充格式（每行一条；新增分类直接加 ## 分类名 即可自动生成筛选按钮）：
   - [网站或资源名称](https://完整链接) | 一句话用途备注(可省)
 -->
+
+## 编程开发
+- [C 语言教程 · 网道](https://wangdoc.com/clang/syntax) | C 语言基本语法与参考教程
+- [Online C Compiler](https://www.tutorialspoint.com/compilers/online-c-compiler.htm) | C 语言在线编译与运行
+- [菜鸟教程](https://www.runoob.com/) | 编程语言与开发基础速查
 
 ## AI相关
 - [AI比价网](https://aiprice.club/) | AI 会员订阅比价：ChatGPT、Claude、Gemini 最低价
@@ -20,3 +25,6 @@ updated: "2026-11-30"
 - [時雨の町](https://www.sigure.tw/) | 日文学习园地
 - [Kana](https://luhaifeng666.github.io/kana-playground/) | 日语假名练习
 - [MOJI辞書](https://www.mojidict.com/) | 日语查词与学习工具
+
+## 音乐乐谱
+- [国际乐谱库 IMSLP](https://imslp.org/) | 古典钢琴谱与曲谱 PDF 下载
